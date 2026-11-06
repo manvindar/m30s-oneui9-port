@@ -2,6 +2,11 @@
 
 What the firmware does **not** contain, where each item can be read from, what the user must copy, and the order. Facts below were read from the stock phone as the `shell` user (no root, locked bootloader).
 
+## 0. Standing user rules (2026-11-06)
+- **Never delete, overwrite, move or format anything under `/sdcard`, `/storage/*` or on the SD card**, from any agent, device or script (no `rm`, no cleanup of temp files, no wipe or format in a flash plan). Reads and `adb pull` are fine. Scratch files go to `/data/local/tmp` (phone: ask god first).
+- **The SD card is taken out by the user** (unmounted first: Settings > Storage) **and stays out from Gate A to Gate C**; it goes back in only after Android has booted. Checked read-only today: `sm list-volumes all` shows `public:179,1 ... 0000-0000` = a **portable** exFAT card (not adopted). If a `private:` volume ever shows for the card, tell god. Optional `adb pull` of the card's contents only on the user's go, from the card reader or the phone, copy only.
+- The unlock does not touch the card; **it does wipe the phone's internal `/sdcard`** (it is part of `userdata`), so the internal user files (about 10 GB) must be copied first. That is the phone's reset, not a deletion we perform.
+
 ## 1. The hard fact: nothing in the table is readable without root
 Checked on the phone: `dd` of `/dev/block/by-name/{efs,sec_efs,cpefs,persistent}` gives **Permission denied**; `/efs` and `/mnt/vendor/{efs,cpefs}` cannot be listed; there is no `su`; `ro.build.type=user`; `run-as` only works for debuggable apps (none); `adb backup` is not a way to read partitions. So **every partition in the table needs root, and root on this phone means TWRP (or Magisk) after the bootloader unlock.** A locked Samsung bootloader refuses unsigned recovery images ("custom binary blocked by OEM lock", strings in `sboot.bin`), so there is no root route before the unlock.
 
