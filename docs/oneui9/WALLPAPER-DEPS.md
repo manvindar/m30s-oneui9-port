@@ -103,3 +103,61 @@ Expected: ClockPack under `/system/priv-app/ClockPack_v80`, shared user `android
 ## Evidence
 
 Donor `fw-oneui9/work/img/system.img` read through `tools/oneui/erofs.py`; SDK 36.1.0 `aapt2`, `dexdump` and `apksigner` (JDK 17); `debugfs`/`e2fsck` 1.47.4 on a clone only. Private runtime evidence read: `experience-video-20261109/wallpaper-crash/{java-history.log,events.log,theme-paths.log,theme-store-package.log,aod-package.log,packages.log,ThemeStore.updated.apk}` and the debloat/Candidate receipts. Knowledge Graph search returned no matching context. REA tools were not used.
+
+## Parent rollout and measured result
+
+The parent restored only the two original signed APKs into the verified
+Bluetooth image `9643cdf7…`. Candidate
+`fw-oneui9/work/out/system-oneui9-wallpaper.img`, 5,033,164,800 bytes, SHA-256
+`2c8bd3d67a376282ce6654f3945f307f1db7256ac227696d8326d54f9cb01d0f`,
+passes `e2fsck -fn` and all 40 unique protected/restored/dependency hashes.
+It leaves **31,641,600 free bytes**; this includes the Bluetooth stage, unlike
+the worker's earlier clone. No system resize or unrelated removal was made.
+Original framework, services, fingerprint, SDHMS, Bluetooth APEX/JNI and global
+VaultKeeper client remain intact.
+
+Serial/vendor/TWRP/resolved partition/size/unmounted gates passed. One non-PTY
+`adb shell -T` system stream finished with exit 0 at 21:57:20 UTC. All 19 raw
+readback windows matched at 21:58:30 before normal reboot. No correction or reset
+was needed. Eleven samples over 300.344 seconds retain system_server 5432,
+SystemUI 6091 and Bluetooth 6182, with boot completed and Bluetooth ON throughout.
+All 40 phone hashes pass; fingerprint reports zero HAL deaths and SDHMS remains.
+
+The ClockPack provider is registered at its original system path. Galaxy Themes
+keeps the installed **6.0.15.5** update and now has `SYSTEM`, `UPDATED_SYSTEM_APP`,
+`PRIVILEGED` and `MODIFY_THEME: granted=true`. No user update was removed.
+
+Actual UI checks pass:
+
+- Home → Wallpaper and style, and Settings → Wallpaper and style.
+- Lock-screen preview and clock Font and colour controls render using ClockPack.
+- Home wallpaper editor, Change wallpapers and Colour palette render.
+- Saving the existing Samsung preset to **Home only** returns normally. Home
+  wallpaper ID changes 15→22; lock-screen ID stays 21. No user photo was opened.
+- Galaxy Themes renders its catalog and runs ContentsService. Its Privacy Notice
+  is left for the owner; downloads, purchases and applying a store theme are untested.
+
+The bounded AndroidRuntime capture covering these actions contains none of
+the prior missing-provider, platformApi, DressRoom, ClockPack or ThemeStore
+Java failures. Core and Bluetooth process IDs remain unchanged after the UI run.
+This covers the tested editors and preset-save path, not every wallpaper type
+or hardware Always On Display support.
+
+Use the complete helpers and gates in [FACE-REFLASH.md](FACE-REFLASH.md):
+
+```sh
+task_image="$PWD/fw-oneui9/work/out/system-oneui9-wallpaper.img"
+task_sha=2c8bd3d67a376282ce6654f3945f307f1db7256ac227696d8326d54f9cb01d0f
+task_verify_host
+task_enter_recovery
+task_write_verify_system
+"$task_adb" -s "$task_serial" reboot
+```
+
+System-only rollback uses the same gates with intact
+`system-oneui9-bluetooth.img`, SHA-256
+`9643cdf725297ce4b88e5ba200afd631847b3f555526e0b60fd63f3ade741201`.
+Require all 19 readbacks before reboot; preserve data/media and account state.
+Private receipts and screenshots are under
+`fw-oneui9/work/wallpaper-deps-20261109/`: host, flash, runtime, assessment and
+UI receipts, wallpaper metadata before/after, clock editor and Themes captures.

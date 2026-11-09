@@ -205,3 +205,26 @@ No pairing or connection was performed; audio/reconnect remain owner tests.
 Private evidence: `bluetooth-20261109/runtime-assessment.json`, runtime receipt,
 `ui-check-receipt.json`, `bluetooth-settings.png` and `settings-manager.log`.
 Wallpaper editing and stock Home layout remain separate unfinished work.
+
+### Wallpaper provider, editors and preset save verified: 2026-11-09
+
+The original ClockPack_v80 and Galaxy Themes preloads are restored in
+`system-oneui9-wallpaper.img`, SHA-256
+2c8bd3d67a376282ce6654f3945f307f1db7256ac227696d8326d54f9cb01d0f.
+All 19 raw windows match before reboot; all 40 phone hashes and eleven runtime
+samples over 300.344 seconds pass. system_server5432/SystemUI6091/Bluetooth6182
+remain stable, Bluetooth stays ON, fingerprint has zero HAL deaths and SDHMS is
+running. The original framework and all protected components remain.
+
+ClockPack registers the missing LockScreenDataContent authority. The existing
+Galaxy Themes6.0.15.5 update is retained and now receives system privileges and
+MODIFY_THEME. Home and Settings entry points, lock-screen clock Font and colour,
+Home wallpaper editor, Change wallpapers and Colour palette render. Saving the
+existing Samsung preset to Home only passes: wallpaper ID15→22, lock ID21
+unchanged. No photo/media selection or colour preference change was made.
+Themes renders its catalog and runs ContentsService; the owner must handle its
+Privacy Notice. Store-theme application/downloads and hardware AOD are untested.
+A bounded AndroidRuntime capture contains none of the prior provider/platformApi
+or related package Java failures; core and Bluetooth PIDs remain unchanged
+after these actions. Full packet/evidence limits: WALLPAPER-DEPS.md. Stock Home
+content and lens-switching runtime remain open.
