@@ -20,6 +20,7 @@ ap.add_argument('--tools', default=os.environ.get('A17_TOOLS') or os.path.expand
 ap.add_argument('--port-repo', default=os.path.expanduser('~/Aistuff/tb-x606v-android16-port'), help='repo with debug/bootdiag.sh + zz_bootdiag.rc (boot logs into /data/local/tmp/bootdiag)')
 ap.add_argument('--audio-closure', help='dir from tools/audio/a16_closure.py (Android 16 audioserver + libs, public LineageOS 23.2 GSI): audio for the vendor HIDL audio 5.0'); ap.add_argument('--capstone-python', default=os.path.expanduser('~/Aistuff/android-aosp/work/venv/bin/python'), help='python with capstone (audio AIDL patches)')
 ap.add_argument('--google-stage', help='dir from tools/oneui/stage_google.py (WebView + Play services/Store/GSF, public sources): product/ goes under /product, system_ext/ under /system/system_ext'); ap.add_argument('--fphal', action='store_true', help='fingerprint AIDL shim over the vendor HIDL 2.1 (tools/fphal, builds the jar: needs a JDK 17 `javac` on PATH)'); ap.add_argument('--build-tools'); ap.add_argument('--e2fs', default='/opt/homebrew/opt/e2fsprogs/sbin')
+ap.add_argument('--omit-donor-knox-guard', action='store_true', help='opt-in M30s donor compatibility: omit only KnoxGuardSeService startup and its paired APK; does not clear persisted locks, PINs, accounts, or secure-world state')
 a = ap.parse_args()
 E2, TOOLS = a.e2fs, a.tools
 def bt_dir():
@@ -154,7 +155,15 @@ for path, f in (('/system/lib64/bootstrap/libc.so', libc64), ('/system/lib/boots
                 ('/system/lib64/libbinder.so', patched('libc/patch_libbinder.py', '/system/lib64/libbinder.so', 'binder'))):
     replace(path, f)
 print('5b services.jar (HintManagerService without an AIDL power HAL, isBuildConsistent); stale services.{odex,vdex,art} dropped so ART does not map a mismatching oat')
-replace('/system/framework/services.jar', patched(os.path.join(HERE, 'patch_services_oneui.py'), '/system/framework/services.jar', 'services'))
+services = patched(os.path.join(HERE, 'patch_services_oneui.py'), '/system/framework/services.jar', 'services')
+if a.omit_donor_knox_guard:
+    kg_apk = '/system/priv-app/KnoxGuard/KnoxGuard.apk'
+    if not exists(kg_apk): sys.exit('donor Knox Guard omission refused: paired APK not in the base image')
+    omitted = wp('services.no-knox-guard.jar')
+    py(os.path.join(HERE, 'omit_knox_guard.py'), services, omitted)
+    services = omitted
+    cmds.append('rm ' + kg_apk)
+replace('/system/framework/services.jar', services)
 cmds.extend(f'rm /system/framework/oat/arm64/services.{x}' for x in ('art', 'odex', 'vdex'))
 cmds.append('rm /system/app/TEEgrisTuiService/TEEgrisTuiService.apk')     # Trusted UI service: its TUIThread epoll_ctl()s the TEEgris tui socket and the 4.14 kernel oopses in tz_uiwsock_poll (circ_buf_bytes_used) ~15 s after the launcher starts
 if a.audio_closure:
