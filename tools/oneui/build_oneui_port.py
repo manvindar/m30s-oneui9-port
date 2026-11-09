@@ -10,7 +10,7 @@ phone log to be proven are marked UNPROVEN. Same vendor as the Pixel image (vend
   5  bionic: libc/linkers (clone3 stub, MADV_WIPEONFORK) in /system and inside the runtime apex; libbinder, libmeminfo, libprocessgroup_setup, libui gralloc gate
   6  bpf: netbpfload with the kernel-version gates removed, bind-mounted over the apex copy (00_bpf_bind.rc); reboot_on_failure dropped
 Tools of the tablet repo (A17_TOOLS, default ~/Aistuff/tb-x606v-android17/tools) are used for the pattern patches that already work on Samsung's binaries."""
-import argparse, glob, json, os, re, shutil, struct, subprocess, sys, tempfile
+import argparse, glob, hashlib, json, os, re, shutil, struct, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__)); IMGRC = os.path.join(HERE, '..', 'img', 'rc')
 ap = argparse.ArgumentParser()
@@ -21,7 +21,13 @@ ap.add_argument('--port-repo', default=os.path.expanduser('~/Aistuff/tb-x606v-an
 ap.add_argument('--audio-closure', help='dir from tools/audio/a16_closure.py (Android 16 audioserver + libs, public LineageOS 23.2 GSI): audio for the vendor HIDL audio 5.0'); ap.add_argument('--capstone-python', default=os.path.expanduser('~/Aistuff/android-aosp/work/venv/bin/python'), help='python with capstone (audio AIDL patches)')
 ap.add_argument('--google-stage', help='dir from tools/oneui/stage_google.py (WebView + Play services/Store/GSF, public sources): product/ goes under /product, system_ext/ under /system/system_ext'); ap.add_argument('--fphal', action='store_true', help='fingerprint AIDL shim over the vendor HIDL 2.1 (tools/fphal, builds the jar: needs a JDK 17 `javac` on PATH)'); ap.add_argument('--build-tools'); ap.add_argument('--e2fs', default='/opt/homebrew/opt/e2fsprogs/sbin')
 ap.add_argument('--omit-donor-knox-guard', action='store_true', help='opt-in M30s donor compatibility: omit only KnoxGuardSeService startup and its paired APK; does not clear persisted locks, PINs, accounts, or secure-world state')
+ap.add_argument('--systemui-face-nullguard', action='store_true', help='opt-in original-framework compatibility: return false for an absent face manager in donor SystemUI; controlled system-image use only, not a normally signed installable APK')
+ap.add_argument('--opaque-systemui', action='store_true', help='opt-in M30s graphics compatibility: Samsung opaque SystemUI fallback; requires --systemui-face-nullguard and also affects lock-screen blur surfaces')
+ap.add_argument('--camera-profile-dir', help='host-validated camera_profile.py output directory: camera XML, floating XML and receipt; original input hashes must match this image')
+ap.add_argument('--bounded-video-fread', action='store_true', help='opt-in pinned Samsung media compatibility: bound the encoder process-name read to its actual buffer, retaining FORTIFY')
 a = ap.parse_args()
+if a.opaque_systemui and not a.systemui_face_nullguard:
+    ap.error('--opaque-systemui requires --systemui-face-nullguard')
 E2, TOOLS = a.e2fs, a.tools
 def bt_dir():
     if a.build_tools: return a.build_tools
@@ -165,6 +171,46 @@ if a.omit_donor_knox_guard:
     cmds.append('rm ' + kg_apk)
 replace('/system/framework/services.jar', services)
 cmds.extend(f'rm /system/framework/oat/arm64/services.{x}' for x in ('art', 'odex', 'vdex'))
+if a.systemui_face_nullguard:
+    print('5b SystemUI: null face manager is unavailable, original framework retained')
+    systemui_path = '/system/system_ext/priv-app/SystemUI/SystemUI.apk'
+    assert exists(systemui_path), 'original donor SystemUI path missing'
+    systemui_source = tmpf('SystemUI.orig.apk', cat(systemui_path))
+    systemui_output = wp('SystemUI.face-nullguard.apk')
+    py(os.path.join(HERE, 'patch_systemui_face.py'), systemui_source, systemui_output,
+       '--apksigner', os.path.join(BT, 'apksigner'))
+    if a.opaque_systemui:
+        opaque = wp('SystemUI.face-opaque.apk')
+        py(os.path.join(HERE, 'patch_systemui_opaque.py'), systemui_output, opaque)
+        systemui_output = opaque
+    replace(systemui_path, systemui_output)
+    for extension in ('art', 'odex', 'vdex'):
+        preopt = os.path.join(os.path.dirname(systemui_path), 'oat', 'arm64', 'SystemUI.' + extension)
+        if exists(preopt):
+            cmds.append(f'rm {preopt}')
+if a.camera_profile_dir:
+    print('5b camera: validated M30s sizes and lens IDs, original APK retained')
+    with open(os.path.join(a.camera_profile_dir, 'receipt.json')) as stream:
+        profile = json.load(stream)
+    if profile.get('status') != 'HOST_VALIDATED_RUNTIME_UNVERIFIED':
+        sys.exit('camera profile has no host validation receipt')
+    for name, path in (('camera-feature.xml', '/system/cameradata/camera-feature.xml'),
+                       ('floating_feature.xml', '/system/etc/floating_feature.xml')):
+        source = os.path.join(a.camera_profile_dir, name)
+        with open(source, 'rb') as stream:
+            generated = stream.read()
+        if hashlib.sha256(cat(path)).hexdigest() != profile['inputs'][name]:
+            sys.exit('camera profile input does not match image: ' + path)
+        if hashlib.sha256(generated).hexdigest() != profile['outputs'][name]:
+            sys.exit('camera profile output checksum mismatch: ' + name)
+        replace(path, source)
+if a.bounded_video_fread:
+    print('5b video: bound encoder process-name fread, retain FORTIFY and original ABI')
+    stagefright_path = '/system/lib64/libstagefright.so'
+    stagefright_source = tmpf('libstagefright.orig.so', cat(stagefright_path))
+    stagefright_output = wp('libstagefright.fread-bounded.so')
+    py(os.path.join(HERE, 'patch_stagefright_fread.py'), stagefright_source, stagefright_output)
+    replace(stagefright_path, stagefright_output)
 cmds.append('rm /system/app/TEEgrisTuiService/TEEgrisTuiService.apk')     # Trusted UI service: its TUIThread epoll_ctl()s the TEEgris tui socket and the 4.14 kernel oopses in tz_uiwsock_poll (circ_buf_bytes_used) ~15 s after the launcher starts
 if a.audio_closure:
     print('5c audio: Android 16 audioserver + closure, private under /system/lib64/a16audio (same recipe as the Pixel image, tools/audio/install_a16_audio.sh)')
