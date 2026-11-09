@@ -39,7 +39,7 @@
 /system/priv-app/DynamicLockscreen             # 53
 /system/priv-app/SamsungPass                   # 53
 /system/priv-app/BudsUniteManager              # 43
-/system/priv-app/ClockPack_v80                 # 39
+# Keep ClockPack_v80: it hosts the AOD provider (authority ...aodservice.provider.LockScreenDataContent) and clockpack.provider that DressRoom needs.
 /system/priv-app/Crane                         # 36
 /system/priv-app/SingleTakeService             # 33
 /system/priv-app/ShareLive                     # 32
@@ -47,7 +47,7 @@
 /system/priv-app/HashTagService                # 29
 /system/priv-app/KmxService                    # 28
 /system/priv-app/IpsGeofence                   # 28
-/system/priv-app/ThemeStore                    # 27
+# Keep ThemeStore: Galaxy Themes needs system privilege (MODIFY_THEME) to bind ThemeCenter; see docs/oneui9/WALLPAPER-DEPS.md.
 /system/priv-app/SmartManager_v5               # 27
 /system/priv-app/DigitalWellbeing              # 24
 /system/priv-app/RubinVersion38                # 23
