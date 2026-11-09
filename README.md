@@ -1,18 +1,56 @@
-# m30s-pixel-port
+# One UI 9 on Samsung Galaxy M30s
 
-Pixel design (Pixel Launcher, Google look and feel) on a Samsung Galaxy M30s (SM-M307F, Exynos 9611), by putting a prebuilt Android GSI into `system` and layering Pixel apps on top. Sister project of the Lenovo TB-X606V port (`~/Aistuff/tb-x606v-android17`, `~/Aistuff/android-aosp`); its tooling is reused, not rewritten.
+Experimental Samsung One UI 9 / Android 17 port for **SM-M307F (Exynos 9611)**, based on the Galaxy A26 donor **A266BXXUCDZJ6**. This repository holds the port tools, bounded compatibility patches, tests and device results. Donor firmware, APKs, built images and private device captures stay outside Git.
 
-Status (2026-11-07): **Android 17 (Google GSI DP11.261016.003) with the Pixel 9a app layer boots on the phone** (flashed through TWRP; the bootloader is unlocked). Pixel Launcher, Pixel SystemUI and Settings, Pixel setup wizard, Dialer, Messages, Photos, Gboard, Chrome with its WebView, Play Store and GMS work. A custom kernel (`boot-a17-psi.img`: PSI, BPF JIT, userfaultfd, SELinux permissive) is flashed; the fallback is Android 14 (`work/a14/system-a14.img`). Gaps: camera, vibrator, Pixel utility apps (Recorder, Tips, accessibility, Maps and the other Google apps), `power.stats` HAL. Details: `docs/phase3prep/A17-BUILD.md`.
+The phone uses Samsung One UI Home, SystemUI, Settings and Camera with the M30s vendor and custom Android 17 kernel. The earlier Pixel/GSI work remains in the history and [Pixel build notes](docs/phase3prep/A17-BUILD.md).
 
-Kernel variants of `manvindar/m30s-kernel` (2026-11-07): `a17` is the baseline CI uses; `a17-boost` (perf + touch boost, no HDR patch) is what the phone runs. **Do not use `a17-hdr` and `a17-hdr-r2`**: they make the HWC report HDR10, SurfaceFlinger then sends HDR layers to the Exynos DPP HDR path, which was never set up for this SDR panel, so HDR video (YouTube) plays black and the HDR option stays offered. Flash order and rollback: `docs/FLASH.md`.
+## Current status — 2026-11-09
 
-- `docs/PLAN.md`: feasibility verdict, GSI choice, layer design, flashing route, risks, phases.
-- `docs/phase0/PHASE0.md`: what was read from the device, with the raw dumps next to it.
-- `docs/phase3prep/A17-BUILD.md`: the Android 17 image, boot findings, Pixel layer, kernel, rebuild and flash recipe.
-- `docs/phase2a/PHASE2A.md`: kernel capability probe (`tools/probe`), VINTF, codecs, Samsung sysfs.
+| Component | Verified status |
+| --- | --- |
+| Boot and SystemUI | System-only nullguard rollout passed all 19 readback windows and a five-minute stability check. Original framework retained. |
+| One UI Home | Stock Samsung launcher, updated on the phone to 18.0.07.61. `TouchWizHome_2017.apk` is a historical filename; inspect the installed version. |
+| Samsung Camera photos | Rear preview restored by matching the vendor's resolutions and migrating only two incompatible saved resolution values. |
+| Samsung Camera video | H.264 encoder buffer-bound repair passes seven real-binary host checks and a live video-preview / return-to-Photo trial. Saved recording and playback remain owner tests. |
+| Notification / quick panel | Matched fresh-process trials retain the populated full grid and use Samsung's dark reduced-transparency fallback. |
+| Wallpaper and style / Weather | Original signed DressRoom and Weather APKs restored in the prepared image; all 11 checked wallpaper library, permission and preload dependencies retained. System write reported completion; USB readback and post-restart launch checks are pending. |
+| Basic apps | Galaxy Store, Clock, Messages, Calculator and Calendar are installed. Internet and Notes restoration still needs verification. |
+| Fingerprint | Provider registered; physical enrollment and unlock remain unverified. |
+| Thermal service | Original Samsung Device Health Manager Service retained. The donor GPU-frequency policy warning remains open. |
 
-Rules for anything done here
-- Always `adb -s RZ8M9187SXD`. Never touch the Lenovo tablet (HA16YNKL / 192.168.1.71:5555) or its recovery.
-- Never delete anything on /sdcard or the SD card. Logs the user copies in TWRP are in `/data/media/0`.
-- The bootloader is unlocked (Knox tripped). Flash `system` only through TWRP; keep `recovery` untouched.
-- Everything not read from the device is marked UNVERIFIED.
+**Open camera issue:** switching 2× → 1× can select ultra-wide instead of the main lens in Photo and Video. This is being investigated separately; the other validated fixes are being rolled out without waiting for it.
+
+Bluetooth native scheduling crashes and the missing Fkeymaster service remain open. Audio, SIM calls/data, hotspot, sensors and physical fingerprint behavior have incomplete functional coverage. Enumeration of a service or hardware abstraction layer is recorded separately from a working feature.
+
+[RESULTS.md](docs/oneui9/RESULTS.md) contains the measured outcomes and their limits. The latest system write is held in TWRP after a USB disconnection; all 19 readbacks must pass before reboot. The stable rollback image remains intact.
+
+## Build and validation
+
+Start with [donor provenance](docs/oneui9/DONOR.md), [fit checks](docs/oneui9/M1-FIT.md), [compatibility gaps](docs/oneui9/M2-GAPS.md) and the [preflash packet](docs/oneui9/PREFLASH.md). The main builder is `tools/oneui/build_oneui_port.py`; it edits a copy of the system image through `debugfs` and uses the existing Android 17 compatibility tooling.
+
+Compatibility options are explicit:
+
+- `--omit-donor-knox-guard`: donor service/client compatibility, preserving owner account verification and secure state. See [KG-REFLASH.md](docs/oneui9/KG-REFLASH.md).
+- `--systemui-face-nullguard`: handles an unavailable face manager in one SystemUI method while preserving the original framework and PIN/fingerprint paths. See [FACE-REFLASH.md](docs/oneui9/FACE-REFLASH.md).
+- `--opaque-systemui`: uses Samsung's existing reduced-transparency UI path; requires the face nullguard and also affects other SystemUI blur surfaces.
+- `--camera-profile-dir`: applies hash-validated camera XMLs generated from the M30s hardware metadata. See [CAMERA-PROFILE.md](docs/oneui9/CAMERA-PROFILE.md).
+- `--bounded-video-fread`: changes the pinned encoder process-name read from 512 to 254 bytes in a 255-byte buffer, preserving its terminator and Android's bounds checks. See [the encoder repair](docs/stagefright-fread-patch.md).
+
+DressRoom and Weather are retained by the debloat list. Their original Samsung APKs and system permissions are preserved; no local APK re-signing is used for their restoration.
+
+Host tests use the real donor inputs for binary patches. Camera XML tests also cover lens identity, supported sizes and retention of unrelated fields. Device acceptance requires hash readback, boot stability and actual UI behavior after a restart; a passing host test alone does not establish a working phone feature.
+
+## Flash and rollback
+
+Use the exact device-specific [system-only flash / rollback packet](docs/oneui9/FACE-REFLASH.md). Confirm serial `RZ8M9187SXD`, vendor model `SM-M307F`, TWRP, the resolved system partition and its size, and that system is unmounted. Verify all 19 raw hash windows before rebooting.
+
+Keep the validated SystemUI image and known bootable no-Knox-Guard baseline intact. **The withdrawn `system-oneui9-no-face.img` must never be flashed:** it failed both framework and SystemUI runtime validation.
+
+Updates preserve user data and media, the original framework, fingerprint shim and thermal service. These updates do not require a reset or cache deletion. Recovery, bootloader, modem and other partitions are outside the system-update packet. The port currently uses an unlocked bootloader and a permissive custom kernel.
+
+## Further checks
+
+- [Wallpaper entry points and dependencies](docs/oneui9/WALLPAPER-RESTORE.md)
+- [Apps, Home and quick-panel acceptance checks](docs/oneui9/APPS-SHADE-CHECKS.md)
+- [SystemUI root cause and preservation plan](docs/oneui9/SYSTEMUI-PLAN.md)
+- [First-boot notes](docs/oneui9/FIRSTBOOT.md) and [device triage](docs/oneui9/TRIAGE.md)

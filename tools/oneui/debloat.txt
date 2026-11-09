@@ -22,7 +22,7 @@
 /system/app/UniversalMDMClient                 # 13
 /system/app/FBAppManager_NS                    # 13 Facebook app manager
 /system/app/SmartManager_v6_DeviceSecurity     # 40 Device care
-/system/app/SamsungWeather                     # 63
+# Keep SamsungWeather: One UI Home's stock weather widget needs it.
 /system/app/SmartCapture                       # 70
 # --- priv-app/
 /system/priv-app/SamsungSmartSuggestions       # 175
@@ -35,7 +35,7 @@
 /system/priv-app/PhotoRemasterService          # 76
 /system/priv-app/GalaxyApps_OPEN               # 72 Galaxy Store
 /system/priv-app/AREmoji                       # 67
-/system/priv-app/DressRoom                     # 66
+# Keep DressRoom: this is the Wallpaper and style activity used by Home/Settings.
 /system/priv-app/DynamicLockscreen             # 53
 /system/priv-app/SamsungPass                   # 53
 /system/priv-app/BudsUniteManager              # 43
