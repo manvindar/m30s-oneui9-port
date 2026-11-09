@@ -51,7 +51,11 @@ def camera_metadata(text):
         focal = [float(v) for row in values("android.lens.info.availableFocalLengths") for v in row.split()]
         if facing not in ("BACK", "FRONT") or not jpeg or not preview or not focal:
             raise ValueError(f"camera {camera_id}: incomplete lens/stream metadata")
-        cameras[camera_id] = {"facing": facing, "focal_lengths": focal,
+        try:  # optional: absent in older dumps and test fixtures
+            min_zoom = float(values("samsung.android.scaler.availableMinDigitalZoom")[0].split()[0])
+        except (ValueError, IndexError):
+            min_zoom = None
+        cameras[camera_id] = {"facing": facing, "focal_lengths": focal, "min_zoom": min_zoom,
                               "jpeg": sorted(set(jpeg)), "preview": sorted(set(preview))}
     if not cameras:
         raise ValueError("no complete static HAL metadata")
@@ -171,7 +175,15 @@ def generate(camera_xml, floating_xml, metadata, back="0", front="1", ultrawide=
                 raise ValueError(f"unsupported video snapshot aspect {name}")
             changes[name] = {"snapshot-size": chosen[role][suffix]}
 
-    changes.update({"BACK_NORMAL_CAMERA_ID": {"value": back},
+    # Camera 50 and camera 0 both start at their own 1.0 zoom on this HAL, so the donor
+    # UI builds the ultra-wide button at 1x. Recorded here; fixed by patch_camera_lens.py.
+    uw_zoom, back_zoom = metadata[ultrawide]["min_zoom"], metadata[back]["min_zoom"]
+    lens = {"ultrawide_min_zoom": uw_zoom, "back_min_zoom": back_zoom,
+            "ui_zoom_collision": None if uw_zoom is None or back_zoom is None else uw_zoom >= back_zoom}
+    # The donor flag lets a lens button swap physical cameras while recording; this
+    # HAL exposes the lenses only as separate cameras, and stock M30s leaves it unset.
+    changes.update({"SUPPORT_RECORDING_LENS_CHANGE": {"value": "false"},
+                    "BACK_NORMAL_CAMERA_ID": {"value": back},
                     "BACK_WIDE_CAMERA_ID": {"value": ultrawide},
                     "BACK_MACRO_CAMERA_ID": {"value": "-1"},
                     "FRONT_NORMAL_CAMERA_ID": {"value": front},
@@ -209,7 +221,7 @@ def generate(camera_xml, floating_xml, metadata, back="0", front="1", ultrawide=
     if other_before != other_after:
         raise ValueError("unrelated floating features changed")
     return patched_camera, patched_floating, {"ids": {"back": back, "front": front, "ultrawide": ultrawide},
-                                              "sizes": chosen, "camera_changes": changes,
+                                              "sizes": chosen, "lens": lens, "camera_changes": changes,
                                               "camera_removals": sorted(removals), "floating_changes": floating_changes}
 
 

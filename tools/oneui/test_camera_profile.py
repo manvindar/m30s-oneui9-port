@@ -6,14 +6,19 @@ import unittest
 from camera_profile import camera_metadata, change_locals, generate, locals_by_name, sizes_for
 
 
-def static_camera(camera_id, facing, focal, jpeg):
+def static_camera(camera_id, facing, focal, jpeg, min_zoom=None):
+    zoom = "" if min_zoom is None else f"""      samsung.android.scaler.availableMinDigitalZoom (80040010): float[1]
+        [{min_zoom} ]
+      samsung.android.scaler.availableMinDigitalZoomList (80040012): float[2]
+        [{min_zoom} 9.0 ]
+"""
     rows = "".join(f"        [33 {w} {h} OUTPUT ]\n" for w, h in jpeg)
     return f"""== Camera HAL device device@3.5/legacy/{camera_id} (v3.5) static information: ==
       android.lens.facing (80005): byte[1]
         [{facing} ]
       android.lens.info.availableFocalLengths (90002): float[1]
         [{focal} ]
-      android.scaler.availableStreamConfigurations (d000a): int32[{4 * (len(jpeg) + 1)}]
+{zoom}      android.scaler.availableStreamConfigurations (d000a): int32[{4 * (len(jpeg) + 1)}]
 {rows}        [34 1920 1080 OUTPUT ]
 == Camera HAL device device@3.5/legacy/{camera_id} (v3.5) dumpState: ==
 """
@@ -25,8 +30,8 @@ UW = [(3264, 2448), (3264, 1836), (2448, 2448), (3264, 1504)]
 
 
 def fixture():
-    dump = static_camera("0", "BACK", 4.6, BACK) + static_camera("1", "FRONT", 3.4, FRONT)
-    dump += static_camera("2", "FRONT", 3.4, FRONT) + static_camera("50", "BACK", 1.42, UW)
+    dump = static_camera("0", "BACK", 4.6, BACK, 1.0) + static_camera("1", "FRONT", 3.4, FRONT)
+    dump += static_camera("2", "FRONT", 3.4, FRONT) + static_camera("50", "BACK", 1.42, UW, 1.0)
     rows = ['    <!-- keep this comment verbatim -->', '    <local name="UNRELATED" value="true" other="preserve" />']
     for prefix in ("BACK_CAMERA", "FRONT_CAMERA", "BACK_WIDE_CAMERA"):
         for suffix in ("4BY3_LARGE", "16BY9_LARGE", "1BY1_LARGE", "FULL_RATIO"):
@@ -41,7 +46,7 @@ def fixture():
              '    <local name="SHOOTING_MODE_MACRO" back="MACRO" enable="true" />']
     for name, value in (("BACK_WIDE_CAMERA_ID", "58"), ("BACK_MACRO_CAMERA_ID", "60"),
                         ("SUPPORT_FRONT_CAMERA_DYNAMIC_FOV", "true"), ("SUPPORT_SENSOR_CROP", "true"),
-                        ("SUPPORT_MACRO_NUDGE", "true")):
+                        ("SUPPORT_MACRO_NUDGE", "true"), ("SUPPORT_RECORDING_LENS_CHANGE", "true")):
         rows.append(f'    <local name="{name}" value="{value}" />')
     camera = ("<resources>\n" + "\n".join(rows) + "\n</resources>\n").encode()
     floating = b'\xef\xbb\xbf<SecFloatingFeatureSet>\n<!-- retained -->\n<UNRELATED>unchanged</UNRELATED>\n'
@@ -124,6 +129,24 @@ class CameraProfileTests(unittest.TestCase):
         self.assertEqual(rows["BACK_MACRO_CAMERA_ID"]["value"], "-1")
         self.assertEqual(rows["FRONT_WIDE_CAMERA_ID"]["value"], "-1")
         self.assertEqual(rows["SUPPORT_FRONT_CAMERA_DYNAMIC_FOV"]["value"], "false")
+
+    def test_min_zoom_parsed_without_matching_the_list_key(self):
+        self.assertEqual(self.metadata["0"]["min_zoom"], 1.0)
+        self.assertEqual(self.metadata["50"]["min_zoom"], 1.0)
+        self.assertIsNone(self.metadata["1"]["min_zoom"])
+
+    def test_lens_frame_collision_recorded_and_native_frame_is_not_flagged(self):
+        _, _, report = generate(self.camera, self.floating, self.metadata)
+        self.assertEqual(report["lens"], {"ultrawide_min_zoom": 1.0, "back_min_zoom": 1.0, "ui_zoom_collision": True})
+        self.metadata["50"]["min_zoom"] = 0.5
+        self.assertFalse(generate(self.camera, self.floating, self.metadata)[2]["lens"]["ui_zoom_collision"])
+        self.metadata["50"]["min_zoom"] = None
+        self.assertIsNone(generate(self.camera, self.floating, self.metadata)[2]["lens"]["ui_zoom_collision"])
+
+    def test_recording_lens_change_disabled_for_separate_physical_cameras(self):
+        camera, _, report = generate(self.camera, self.floating, self.metadata)
+        self.assertEqual(locals_by_name(camera)["SUPPORT_RECORDING_LENS_CHANGE"]["value"], "false")
+        self.assertEqual(report["camera_changes"]["SUPPORT_RECORDING_LENS_CHANGE"], {"value": "false"})
 
     def test_unrelated_values_comments_and_bom_preserved(self):
         camera, floating, _ = generate(self.camera, self.floating, self.metadata)
