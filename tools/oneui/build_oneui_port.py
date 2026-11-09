@@ -25,6 +25,7 @@ ap.add_argument('--systemui-face-nullguard', action='store_true', help='opt-in o
 ap.add_argument('--opaque-systemui', action='store_true', help='opt-in M30s graphics compatibility: Samsung opaque SystemUI fallback; requires --systemui-face-nullguard and also affects lock-screen blur surfaces')
 ap.add_argument('--camera-profile-dir', help='host-validated camera_profile.py output directory: camera XML, floating XML and receipt; original input hashes must match this image')
 ap.add_argument('--bounded-video-fread', action='store_true', help='opt-in pinned Samsung media compatibility: bound the encoder process-name read to its actual buffer, retaining FORTIFY')
+ap.add_argument('--bluetooth-legacy-dir', help='validated bluetooth_legacy.py stage: original Bluetooth JNI plus genuine M30s HIDL VaultKeeper libraries; scoped APEX directory bind and bounded foreground real-time budget')
 a = ap.parse_args()
 if a.opaque_systemui and not a.systemui_face_nullguard:
     ap.error('--opaque-systemui requires --systemui-face-nullguard')
@@ -272,6 +273,28 @@ on load-bpf-programs
     mount none /system/lib64/libservice-connectivity.oneui.so /apex/com.android.tethering/lib64/libservice-connectivity.so bind
 '''
 put(tmpf('00_bpf_bind.rc', rc), '/system/etc/init/00_bpf_bind.rc', '644')
+if a.bluetooth_legacy_dir:
+    from bluetooth_legacy import validate as validate_bluetooth, FILES as BT_FILES, LINKS as BT_LINKS, ROOT as BT_ROOT, APEX_SHA256 as BT_APEX_SHA256
+    print('5f Bluetooth: original M30s VaultKeeper client in Bluetooth only, existing HAL retained')
+    stage = os.path.abspath(a.bluetooth_legacy_dir)
+    validate_bluetooth(stage)
+    if hashlib.sha256(cat('/system/apex/com.android.bt.apex')).hexdigest() != BT_APEX_SHA256:
+        sys.exit('Bluetooth stage refused: APEX inventory is not the pinned donor')
+    original = wp('bluetooth-jni.original')
+    apex_member('/system/apex/com.android.bt.apex', '/lib64/libbluetooth_jni.so', original)
+    with open(original, 'rb') as stream:
+        if hashlib.file_digest(stream, 'sha256').hexdigest() != BT_FILES['libbluetooth_jni.so']:
+            sys.exit('Bluetooth stage refused: original APEX JNI differs from the pinned donor')
+    if exists(BT_ROOT):
+        sys.exit('Bluetooth stage destination already exists')
+    if not exists('/system/etc/bluetooth'):
+        mkdir('/system/etc/bluetooth')
+    mkdir(BT_ROOT)
+    for name in BT_FILES:
+        put(os.path.join(stage, 'lib64', name), BT_ROOT + '/' + name, '644', ctx=LIB)
+    for name, target in BT_LINKS.items():
+        symlink(BT_ROOT + '/' + name, target)
+    put(os.path.join(stage, '00_bluetooth_legacy.rc'), '/system/etc/init/00_bluetooth_legacy.rc', '644')
 for rcp in ('/system/etc/init/netbpfload.rc',):
     if exists(rcp):
         txt = cat(rcp).decode()

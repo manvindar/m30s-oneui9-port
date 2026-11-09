@@ -161,3 +161,29 @@ The unchanged `fb6227c4...` image passed all 19 fresh raw readback windows befor
 **Bluetooth has two observed stages:** before the trial it aborts repeatedly while requesting SCHED_FIFO priority 1. Captured `bt_main_thread` has UID 1002 and CAP_SYS_NICE, but belongs to a foreground CPU group with zero real-time budget on a kernel with `CONFIG_RT_GROUP_SCHED=y`. A guarded temporary change of only `/dev/cpuctl/foreground/cpu.rt_runtime_us` from 0 to 50,000 allows native SCHED_FIFO operation. The root budget stays 950,000 microseconds per 1,000,000-microsecond period; no capability, APK/APEX, security, framework, thermal or data change was made. All eight trial samples show the native real-time thread and stable core processes. Bluetooth nevertheless restarts after a BLE startup timeout, so it is **not functionally verified**. The legacy HIDL hardware interface initializes, resets complete, and an unsupported Samsung vendor command produces an invalid-capability response; secure-storage warnings also occur. Neither warning is yet proven to cause the timeout. The budget trial is not baked into the image. Private evidence lives under `experience-video-20261109/bluetooth-rt/`.
 
 Fresh notification captures show the dark stock fallback with populated compact controls. Full-panel and final video/lens checks remain incomplete: screen-off captures and captures showing a different foreground app are retained and excluded. The owner requests a stock Samsung home arrangement; no launcher reset or database replacement has occurred. Internet, Notes and a Google Search widget provider are absent in the current inventory; their official installation and Home placement remain pending.
+
+### Bluetooth startup repair: validated temporary trial, 2026-11-09
+
+A live stack establishes the remaining timeout: Bluetooth waits inside the donor
+VaultKeeper client for an absent AIDL service, while the original M30s HIDL 2.0
+service and daemon are running. Original M307FXXS4CWC2 system libraries supply
+all four functions imported by the unchanged donor Bluetooth JNI. No secure
+storage operation, permission check or native instruction is patched.
+
+The first directory bind in init's namespace was ineffective: Bluetooth still
+mapped the original donor client from its separate app namespace. After binding
+only Bluetooth's library directory in zygote's namespace and letting the manager
+restart it, the process maps the genuine stock client and HIDL interface. It
+reaches ON in about ten seconds, remains ON through the trial samples and later
+checks, and retains system_server 5435/SystemUI 6114. The temporary 50,000µs
+foreground real-time budget remains necessary; root budget remains unchanged.
+The global donor libvkmanager, framework and real vendor service are retained.
+
+Five real-input host tests pass. Candidate system-oneui9-bluetooth.img, SHA-256
+9643cdf725297ce4b88e5ba200afd631847b3f555526e0b60fd63f3ade741201, preserves all
+31 checked file hashes and passes e2fsck -fn; 100,298,752 bytes remain free. Its
+init action runs before zygote so the scoped libraries and budget survive boot.
+**Persistent flash and post-restart acceptance are not yet claimed.** The
+screen-off screenshot is excluded from visual acceptance; scan, pairing,
+reconnect and headset audio remain open. See BLUETOOTH-LEGACY.md for provenance,
+bounded source option, operator gates and rollback.

@@ -20,7 +20,7 @@ The phone uses Samsung One UI Home, SystemUI, Settings and Camera with the M30s 
 
 **Open camera issue:** switching 2× → 1× can select ultra-wide instead of the main lens in Photo and Video. This is being investigated separately; the other validated fixes are being rolled out without waiting for it.
 
-Bluetooth scheduling failure is cleared in a temporary CPU-budget trial, but Bluetooth Low Energy startup still times out; no scan, pairing or audio pass is claimed. The missing Fkeymaster service remains open. Audio, SIM calls/data, hotspot, sensors and physical fingerprint behavior have incomplete functional coverage. Enumeration of a service or hardware abstraction layer is recorded separately from a working feature.
+Bluetooth reaches ON in a scoped trial using the original M30s VaultKeeper libraries and a bounded CPU-group budget. The persistent image is prepared; restart, scan, pairing and audio gates remain open. See [the Bluetooth repair](docs/oneui9/BLUETOOTH-LEGACY.md). The missing Fkeymaster service remains open. Audio, SIM calls/data, hotspot, sensors and physical fingerprint behavior have incomplete functional coverage. Enumeration of a service or hardware abstraction layer is recorded separately from a working feature.
 
 [RESULTS.md](docs/oneui9/RESULTS.md) contains the measured outcomes and their limits. The interrupted system write was diagnosed and corrected only in the differing ranges. All 19 readbacks passed before reboot and the five-minute core stability gate passed; app and screen acceptance remains incomplete. The stable rollback image remains intact.
 
@@ -34,6 +34,7 @@ Compatibility options are explicit:
 - `--systemui-face-nullguard`: handles an unavailable face manager in one SystemUI method while preserving the original framework and PIN/fingerprint paths. See [FACE-REFLASH.md](docs/oneui9/FACE-REFLASH.md).
 - `--opaque-systemui`: uses Samsung's existing reduced-transparency UI path; requires the face nullguard and also affects other SystemUI blur surfaces.
 - `--camera-profile-dir`: applies hash-validated camera XMLs generated from the M30s hardware metadata. See [CAMERA-PROFILE.md](docs/oneui9/CAMERA-PROFILE.md).
+- `--bluetooth-legacy-dir`: uses validated original M30s VaultKeeper libraries only inside Bluetooth, with unchanged native code and secure-storage checks. See [BLUETOOTH-LEGACY.md](docs/oneui9/BLUETOOTH-LEGACY.md).
 - `--bounded-video-fread`: changes the pinned encoder process-name read from 512 to 254 bytes in a 255-byte buffer, preserving its terminator and Android's bounds checks. See [the encoder repair](docs/stagefright-fread-patch.md).
 
 DressRoom and Weather are retained by the debloat list. Their original Samsung APKs and system permissions are preserved; no local APK re-signing is used for their restoration.
