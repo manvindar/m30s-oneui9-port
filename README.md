@@ -13,7 +13,7 @@ The phone uses Samsung One UI Home, SystemUI, Settings and Camera with the M30s 
 | Samsung Camera photos | Rear preview restored by matching the vendor's resolutions and migrating only two incompatible saved resolution values. |
 | Samsung Camera video | Encoder repair is installed and hash-verified after reboot; the pre-reboot preview trial passed. Final preview/lens checks remain open; saved recording/playback remain owner tests. |
 | Notification / quick panel | Matched fresh-process trials retain the populated full grid and use Samsung's dark reduced-transparency fallback. |
-| Wallpaper and style / Weather | Home/Settings entry points, clock editor, colour palette and saving the existing Samsung preset pass after restoring ClockPack and Galaxy Themes system preloads. Themes starts; its Privacy Notice remains an owner choice. A further owner-reported wallpaper apply hang is under investigation. |
+| Wallpaper and style / Weather | Home/Settings entry points, clock editor, colour palette and saving the existing Samsung preset pass after restoring ClockPack and Galaxy Themes system preloads. Themes starts; its Privacy Notice remains an owner choice. A further wallpaper apply hangs waiting for an object-processing result; repair is under investigation. |
 | Basic apps | Galaxy Store, Clock, Messages, Calculator, Calendar, Samsung Browser, Notes and Google are installed. Home shortcut/widget placement and restart checks are in progress. |
 | Fingerprint | Provider registered; physical enrollment and unlock remain unverified. |
 | Thermal service | Original Samsung Device Health Manager Service retained. The donor GPU-frequency policy warning remains open. |

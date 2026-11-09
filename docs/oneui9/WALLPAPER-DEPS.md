@@ -161,3 +161,28 @@ Require all 19 readbacks before reboot; preserve data/media and account state.
 Private receipts and screenshots are under
 `fw-oneui9/work/wallpaper-deps-20261109/`: host, flash, runtime, assessment and
 UI receipts, wallpaper metadata before/after, clock editor and Themes captures.
+
+## Further apply stall: object processing
+
+A fresh owner-controlled attempt at phone time 15:49:36–37 reaches DressRoom's
+`saveObjectImageAndBounds: object result didn't yet set. need wait.` and then
+`doSetWallpaper. SAVING_WAITING_OBJECT`. Image/background saving completes,
+but the editor is still waiting for the object-processing result. Home wallpaper
+ID 22 and lock ID 21 remain unchanged. This failure is distinct from the earlier
+successful built-in Home-only preset save; the failing wallpaper type and an
+applying-screen capture are still needed.
+
+At the same time, IPService 12.0.07 waits for
+`vendor.samsung.hardware.snap.ISehSnap/default`, which is not registered.
+The legacy vendor's `vendor.samsung.hardware.snap@1.2-service` process is present.
+These waits also precede the new apply attempt, so their causal relationship
+to DressRoom's object wait must be established before choosing a repair.
+Galaxy Themes also logs a `ContentsService` connection leak during cleanup;
+that message alone does not explain the wallpaper stall.
+
+Private `owner-object-wait-receipt.json` hashes the fresh logs, screenshots and
+package/service metadata. Parent diagnostics during this attempt were read-only;
+no wallpaper, image, app data or policy was changed. The temporary plugged-in
+screen-awake setting was restored to its original value 0 and read back. Core
+and Bluetooth processes retain IDs 5432/6091/6182. The apply stall remains open;
+an offline investigation is tracing the object support gate and fallback.

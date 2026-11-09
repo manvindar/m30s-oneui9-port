@@ -253,3 +253,18 @@ builder tests pass. It is off by default, pins the original Camera APK, preserve
 unrelated APK members/signing-block bytes/native alignment and removes only
 Camera's stale odex/vdex. The original Camera APK is still on the phone; lens
 preview, persistent image and runtime checks remain unverified.
+
+### Owner wallpaper apply stall captured
+
+A fresh owner attempt reaches DressRoom's `SAVING_WAITING_OBJECT` state after
+the editor reports that its object-processing result is not ready. Image saving
+finishes, but Home wallpaper ID 22 and lock ID 21 remain unchanged. No parent UI
+inputs were issued. IPService 12.0.07 separately waits for the missing AIDL SNAP
+service while the legacy vendor's SNAP 1.2 process is present; a causal link is
+under investigation. A Themes service-connection leak is also recorded, without
+claiming it causes this stall. The prior built-in preset success does not cover
+this path. Details and evidence limits are in WALLPAPER-DEPS.md.
+
+System_server 5432, SystemUI 6091 and Bluetooth 6182 remain alive with unchanged
+process IDs. The temporary plugged-in screen-awake setting is restored to its
+original value 0. No restart, new flash or wallpaper fix is claimed here.
