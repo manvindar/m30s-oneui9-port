@@ -1,0 +1,156 @@
+{
+  "scope": "Host static audit; device runtime unverified",
+  "donor": "/Users/manvindar.singh/Aistuff/m30s-pixel-port/fw-oneui9/work/img/system.img",
+  "selected_packages": {
+    "com.sec.android.daemonapp": {
+      "path": "/system/app/SamsungWeather/SamsungWeather.apk",
+      "size": 64913496,
+      "mode": "0o100644",
+      "uid": 0,
+      "gid": 0,
+      "xattrs": {
+        "security.selinux": "u:object_r:system_file:s0"
+      },
+      "package": "com.sec.android.daemonapp",
+      "sha256": "d3d6fbe840f96fe5a9bf5121d510eb07466e1fd8fdaff0b9265d3e9f75481be2",
+      "badging": "package: name='com.sec.android.daemonapp' versionCode='173066100' versionName='1.7.30.66' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'",
+      "signature_verified": true,
+      "signer_sha256": "34df0e7a9f1cf1892e45c056b4973cd81ccf148a4050d11aea4ac5a65f900a42",
+      "manifest_sha256": "b82f265b534b88f1eb5e2bc24ee90b2623dafdd3c9049c275ca7df2e53467dca",
+      "resources_sha256": "5d8a5db78f4e85f777d5f5a1c5090cf7567a0f735e8276f4d00168a4fc8d3248",
+      "declared_library_blocks": [
+        "E: uses-library (line=1400)\n            A: http://schemas.android.com/apk/res/android:name(0x01010003)=\"androidx.window.extensions\" (Raw: \"androidx.window.extensions\")\n            A: http://schemas.android.com/apk/res/android:required(0x0101028e)=false\n",
+        "E: uses-library (line=1403)\n            A: http://schemas.android.com/apk/res/android:name(0x01010003)=\"androidx.window.sidecar\" (Raw: \"androidx.window.sidecar\")\n            A: http://schemas.android.com/apk/res/android:required(0x0101028e)=false\n",
+        "E: uses-library (line=1434)\n            A: http://schemas.android.com/apk/res/android:name(0x01010003)=\"org.apache.http.legacy\" (Raw: \"org.apache.http.legacy\")\n            A: http://schemas.android.com/apk/res/android:required(0x0101028e)=false\n"
+      ]
+    },
+    "com.sec.android.app.launcher": {
+      "path": "/system/priv-app/TouchWizHome_2017/TouchWizHome_2017.apk",
+      "size": 62531534,
+      "mode": "0o100644",
+      "uid": 0,
+      "gid": 0,
+      "xattrs": {
+        "security.selinux": "u:object_r:system_file:s0"
+      },
+      "package": "com.sec.android.app.launcher",
+      "sha256": "a6e7ccf870d9dceadbd4ca56b23bd9571ab8c3ee438dd26c025d1b5266a3bade",
+      "badging": "package: name='com.sec.android.app.launcher' versionCode='1800705061' versionName='18.0.07.61' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'",
+      "signature_verified": true,
+      "signer_sha256": "34df0e7a9f1cf1892e45c056b4973cd81ccf148a4050d11aea4ac5a65f900a42",
+      "manifest_sha256": "55c730d6848fe3c1f789c8829971d194939a27daa1ad3fad9b9e39b6314ad5b1",
+      "resources_sha256": "f7baa8aa03ba77b69c665aab6f13fec7e62c2f3359993b31894862d4f8a52593",
+      "declared_library_blocks": [
+        "E: uses-library (line=1970)\n            A: http://schemas.android.com/apk/res/android:name(0x01010003)=\"androidx.window.extensions\" (Raw: \"androidx.window.extensions\")\n            A: http://schemas.android.com/apk/res/android:required(0x0101028e)=false\n",
+        "E: uses-library (line=1973)\n            A: http://schemas.android.com/apk/res/android:name(0x01010003)=\"androidx.window.sidecar\" (Raw: \"androidx.window.sidecar\")\n            A: http://schemas.android.com/apk/res/android:required(0x0101028e)=false\n"
+      ]
+    }
+  },
+  "launcher_configuration": [
+    {
+      "path": "/system/etc/default-permissions/default-permissions-com.sec.android.app.launcher.xml",
+      "size": 482,
+      "mode": "0o100644",
+      "uid": 0,
+      "gid": 0,
+      "xattrs": {
+        "security.selinux": "u:object_r:system_file:s0"
+      },
+      "sha256": "b3ee3aba4e6e18f836a4e36817cd913e0400fbb7e2b326ea98f3c503977568c4"
+    },
+    {
+      "path": "/system/etc/permissions/privapp-permissions-com.sec.android.app.launcher.xml",
+      "size": 4620,
+      "mode": "0o100644",
+      "uid": 0,
+      "gid": 0,
+      "xattrs": {
+        "security.selinux": "u:object_r:system_file:s0"
+      },
+      "sha256": "de8df7c94fa6a44f71e4df7339fa4b44f0f77a701b1e3a9cafb6b7798acd844f"
+    }
+  ],
+  "workspace_resources": {
+    "xml/default_workspace": [
+      {
+        "member": "res/rCS.xml",
+        "dump": "default_workspace-rCS.txt",
+        "dump_sha256": "d440f41b4fdde8dea61906490f5216c073d3ecbf48b0f3a2beff20e7e2190469"
+      }
+    ],
+    "xml/default_workspace_homeonly": [
+      {
+        "member": "res/iBA.xml",
+        "dump": "default_workspace_homeonly-iBA.txt",
+        "dump_sha256": "2bcc3628fa4c67603be528980385813847b7fee79eb3c7e3fa0480ad8136d3df"
+      }
+    ],
+    "xml/default_front_workspace": [
+      {
+        "member": "res/BLc.xml",
+        "dump": "default_front_workspace-BLc.txt",
+        "dump_sha256": "27f2cbaaa11f025bac365e6e0895a43b9f3f8e4ce90b3912baab2264c754b30f"
+      }
+    ],
+    "xml/default_land_workspace": [
+      {
+        "member": "res/zuo.xml",
+        "dump": "default_land_workspace-zuo.txt",
+        "dump_sha256": "ba2f2a7caf2909bb28415e361bf04d047c7bf8c678f32772fc787d8af8070785"
+      }
+    ],
+    "xml/default_application_order": [
+      {
+        "member": "res/RNw.xml",
+        "dump": "default_application_order-RNw.txt",
+        "dump_sha256": "944ed2b282fb1124bb5412bc9b466153a999748a26547582c184b5a0515b56bf"
+      }
+    ]
+  },
+  "additional_apps_in_donor_apks": {
+    "com.sec.android.app.sbrowser": false,
+    "com.samsung.android.app.notes": false,
+    "com.google.android.googlequicksearchbox": false
+  },
+  "saved_widget_providers": {
+    "source": "/Users/manvindar.singh/Aistuff/m30s-pixel-port/fw-oneui9/work/experience-video-20261109/widget-providers.txt",
+    "sha256": "2893ef3abb8a3a59502bff13e9a892aa5d3bd44f3dd3f7b9cd9a1e02732a63fa",
+    "package_counts": {
+      "com.android.settings.intelligence": 6,
+      "com.facebook.katana": 2,
+      "com.google.android.youtube": 2,
+      "com.samsung.android.app.contacts": 4,
+      "com.samsung.android.calendar": 14,
+      "com.samsung.android.dialer": 4,
+      "com.samsung.android.mfi": 1,
+      "com.samsung.android.oneconnect": 14,
+      "com.sec.android.app.camera": 1,
+      "com.sec.android.app.clockpackage": 21,
+      "com.sec.android.app.launcher": 1,
+      "com.sec.android.app.magnifier": 3,
+      "com.sec.android.app.music": 1,
+      "com.sec.android.app.popupcalculator": 3,
+      "com.sec.android.daemonapp": 18
+    }
+  },
+  "saved_image_receipt": {
+    "source": "/Users/manvindar.singh/Aistuff/m30s-pixel-port/fw-oneui9/work/experience-video-20261109/receipt.json",
+    "sha256": "0f0855c7c8edf852af19213aec12faf171a32b79fe2e0779adaa5081533cd1ae",
+    "image_sha256": "fb6227c4fffe6031c914c3138fbd89471941a12493bef9d59e85917d5c51714a",
+    "image_free_bytes": 116277248
+  },
+  "apk_count": 348,
+  "complete_inventory_sha256": "092e39ba9da3490c7a467fe8f866a15cf996839d6b0fcc65a7ad209dc78ca8b4",
+  "inventory_scope": "All 348 regular .apk files in this donor system EROFS image, actual package IDs parsed by aapt2; no donor data/product image or live Store inspection.",
+  "package_checks": {
+    "com.sec.android.app.sbrowser": [],
+    "com.samsung.android.app.notes": [],
+    "com.google.android.googlequicksearchbox": [],
+    "com.sec.android.app.clockpackage": [],
+    "com.samsung.android.app.clockpack": [
+      "/system/priv-app/ClockPack_v80/ClockPack_v80.apk"
+    ],
+    "com.samsung.android.calendar": []
+  },
+  "validation_tools": "Android SDK build-tools 36.1.0 aapt2 and apksigner; OpenJDK 17; Python repository Erofs reader. REA inspection rejected by client approval policy before execution; no REA Evidence produced."
+}
