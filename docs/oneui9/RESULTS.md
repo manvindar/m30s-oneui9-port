@@ -286,3 +286,19 @@ restored to its original 0 and verified. No global fallback image was flashed.
 The same owner preview is needed for a fresh guarded comparison. Applying,
 wallpaper identifier change and restart persistence remain unverified. Details:
 [WALLPAPER-OBJECT-WAIT.md](WALLPAPER-OBJECT-WAIT.md).
+
+### Scoped-helper cleanup and identity hardening
+
+Two real mount failure tests failed before the cleanup fix and pass afterward:
+path overflow and unexpected file type leave zero task mounts and restore the
+original library directory. Wrong-UID and stale-starttime tests also pass by
+rejecting the target with exit 2. A matching-identity case passes, and its parsed
+starttime matches raw process stat field 22. A separately compiled helper-only mirror passes
+the Java absence check; the global mount inventory, original APK/JNI/library
+hashes, core PIDs and restored screen-awake setting match exactly before/after.
+The previously applied source/binary/receipt remain unchanged.
+
+The hardened helper requires process starttime and UID in addition to the
+existing command-line/namespace guards, and cleans up after the helper-only
+probe. Its app-mode trial and actual wallpaper save remain pending. No phone
+UI input, app mount, restart or global fallback flash occurred in this validation.

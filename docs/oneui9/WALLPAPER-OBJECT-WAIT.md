@@ -228,7 +228,8 @@ App mode requires the exact DressRoom process name, its freshly measured mount
 namespace and exactly one existing member of that namespace. It refuses a
 missing/changed JNI or duplicate trial. Rollback checks that the visible
 library-directory device and inode equal the owned task mirror before detaching
-it. Error cleanup detaches only the helper's own recorded mounts. Default mode
+it. The originally applied helper had two error branches that bypassed cleanup;
+they are corrected in the separate hardened checkpoint described below. Default mode
 always creates a new helper namespace and cannot alter an existing app view.
 
 The owner answered Ready for the test. Fresh gates identify PID 28619 as
@@ -276,3 +277,68 @@ Recompile with the installed Android NDK's
 `aarch64-linux-android26-clang -O2 -Wall -Wextra -Werror`; compile PamPathProbe
 with `javac --release 8` and SDK `d8 --min-api 26`. Only the generated binary/DEX
 and probe script are staged in the named private phone scratch directory.
+
+## Separate hardened helper checkpoint
+
+The original app-applied source and receipt remain unchanged: producer SHA-256
+`d7693a7bfc0ead1f04ed4d49057ddf1345b366ec8906fab5b2f46103897d3f75`.
+The new source and binary are separate from that completed trial. The original
+app binary on the phone was not replaced.
+
+The path-overflow and unexpected-file-type failures now call the common owned
+rollback. Rollback detaches the recursive library view and task mirror, including
+its nested file binds, and removes a newly created empty mountpoint. A failed
+detach reports failure; it does not silently retry. Helper-only mode waits for
+its Java probe, rolls back on either probe success or failure, and returns the
+probe's status. Apply success intentionally retains the process view until its
+guarded restore or process exit.
+
+Apply/restore now require the freshly captured process starttime (Linux process
+stat field 22) and user identifier (UID) 1000. The helper checks all four process
+UIDs, starttime, exact command line, expected namespace and exclusive target
+membership before entering the namespace, and again after entering it, before
+any owned mount. It rejects its caller's namespace. Starttime protects against
+process identifier reuse; a namespace inode by itself can be recycled after an
+old namespace dies. APK/JNI hashes, actual foreground preview and active package
+path remain mandatory outer packet gates before any app trial.
+
+`test_cleanup.c` exercises real mounts in a newly created private helper
+namespace, with a parent holding that namespace to inspect it after the child
+fails. Before the fix both failure paths left two task mounts and covered the
+original library directory. After the fix both return exit 1, leave zero task
+mounts and restore the original directory inode/device. Additional tests reject
+a wrong UID and stale process starttime with exit 2. A positive UID/starttime
+case passes, with the starttime independently checked against raw process stat. A helper-only full mirror
+run passes the Java absence gate and retained library hashes. Exact global mount
+inventory, core process IDs, original APK/JNI/library hashes and screen-awake
+setting match before/after. No DressRoom mount or wallpaper apply occurred in
+these tests.
+
+Build both source files with the NDK command documented above. Private immutable
+proof is under `fw-oneui9/work/wallpaper-object-native-20261109/scope-hardened/`:
+`red.log`, `green.log`, frozen sources/binaries, `hardened-receipt.json` and
+the expanded five-check `hardened-receipt-v2.json`.
+
+Pinned new source SHA-256:
+`23fed0a43713e35a459f2cb75c5e04ff8055fce762bceddf1ce4b2746f6211c2`;
+new operator binary SHA-256:
+`db94746f742b5a9db720e98a216ebf7b1c25235c6d258c70f80a7f7854d2859d`.
+
+New operator interface, **for a fresh reviewed app packet only**:
+
+```sh
+# Values must come from a fresh, recorded identity and protected-hash preflight.
+task_hardened_helper=/data/local/tmp/pam-object-scope-probe-20261109/dressroom-helper-hardened
+# The previous PID 28619 / namespace tuple must not be reused.
+"$task_adb" -s "$task_serial" shell -T \
+  "$task_hardened_helper --apply $task_pid '$task_namespace' $task_starttime 1000"
+# Same recorded PID, namespace and starttime, checked again before restore.
+"$task_adb" -s "$task_serial" shell -T \
+  "$task_hardened_helper --restore $task_pid '$task_namespace' $task_starttime 1000"
+```
+
+The hardened app interface has not been exercised against DressRoom yet.
+The pending acceptance remains the owner's same image/frame/target, actual
+DressRoom support false, no object-wait state, Done dismissal and changed
+wallpaper identifier. No persistent capability change or global fallback flash
+is approved by these helper tests.
