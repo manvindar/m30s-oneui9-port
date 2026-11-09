@@ -156,3 +156,23 @@ original hashes, relaunch. To bake after a pass: replace the three files in an
 APFS clone of the stable image with `debugfs`, keep owner/mode/label, remove
 the stale `SamsungCamera` odex/vdex (as the SystemUI patch did), `e2fsck -fn`,
 and prove framework/services/SDHMS/fingerprint hashes unchanged. Not done here.
+
+## Source builder opt-in
+
+Add `--camera-lens --apktool /opt/homebrew/bin/apktool` to the existing
+`tools/oneui/build_oneui_port.py` donor build command (`apktool` resolves on
+PATH when `--apktool` is omitted). The flag is off by default and requires the
+pinned original SamsungCamera APK above; changed or already-patched APKs are
+refused. It calls the existing build/splice/verify functions, replaces only
+the APK with its original owner/mode/SELinux label, and removes only existing
+`SamsungCamera.{odex,vdex}` under that app's `oat/{arm,arm64}` directories.
+It preserves unrelated APK members, signing-block bytes and native alignment;
+ordinary signature verification remains invalid. XML is selected separately
+with `--camera-profile-dir` and its existing input/output hash checks.
+
+`python3 -m unittest discover -s tools/oneui -p 'test_build_camera_lens.py' -v`
+checks the actual donor/candidate, including one apktool build. Set
+`M30S_CAMERA_APK`, `M30S_CAMERA_LENS_APK` and `APKTOOL` for alternate evidence
+locations; the candidate's sibling `profile/` and original XMLs beside the donor
+are used for the combined-profile check. This is source/host validation only;
+parent preview, all 19 readbacks and five-minute runtime gates still apply.

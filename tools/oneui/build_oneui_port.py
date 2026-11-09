@@ -11,6 +11,7 @@ phone log to be proven are marked UNPROVEN. Same vendor as the Pixel image (vend
   6  bpf: netbpfload with the kernel-version gates removed, bind-mounted over the apex copy (00_bpf_bind.rc); reboot_on_failure dropped
 Tools of the tablet repo (A17_TOOLS, default ~/Aistuff/tb-x606v-android17/tools) are used for the pattern patches that already work on Samsung's binaries."""
 import argparse, glob, hashlib, json, os, re, shutil, struct, subprocess, sys, tempfile
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__)); IMGRC = os.path.join(HERE, '..', 'img', 'rc')
 ap = argparse.ArgumentParser()
@@ -24,6 +25,8 @@ ap.add_argument('--omit-donor-knox-guard', action='store_true', help='opt-in M30
 ap.add_argument('--systemui-face-nullguard', action='store_true', help='opt-in original-framework compatibility: return false for an absent face manager in donor SystemUI; controlled system-image use only, not a normally signed installable APK')
 ap.add_argument('--opaque-systemui', action='store_true', help='opt-in M30s graphics compatibility: Samsung opaque SystemUI fallback; requires --systemui-face-nullguard and also affects lock-screen blur surfaces')
 ap.add_argument('--camera-profile-dir', help='host-validated camera_profile.py output directory: camera XML, floating XML and receipt; original input hashes must match this image')
+ap.add_argument('--camera-lens', action='store_true', help='opt-in pinned Samsung Camera ultra-wide zoom-frame patch; retains signing-block bytes but is invalid for ordinary APK verification; does not select or modify camera XML')
+ap.add_argument('--apktool', help='apktool executable for --camera-lens (default: resolve apktool on PATH)')
 ap.add_argument('--bounded-video-fread', action='store_true', help='opt-in pinned Samsung media compatibility: bound the encoder process-name read to its actual buffer, retaining FORTIFY')
 ap.add_argument('--bluetooth-legacy-dir', help='validated bluetooth_legacy.py stage: original Bluetooth JNI plus genuine M30s HIDL VaultKeeper libraries; scoped APEX directory bind and bounded foreground real-time budget')
 a = ap.parse_args()
@@ -39,7 +42,10 @@ def bt_dir():
 BT = bt_dir()
 W = tempfile.mkdtemp(prefix='oneuiport')
 def wp(n): return os.path.join(W, n)
-def tmpf(name, data): open(wp(name), 'wb' if isinstance(data, bytes) else 'w').write(data); return wp(name)
+def tmpf(name, data):
+    with open(wp(name), 'wb' if isinstance(data, bytes) else 'w') as stream:
+        stream.write(data)
+    return wp(name)
 def run(*c, ok=(0,), env=None):
     r = subprocess.run(c, capture_output=True, text=True, env=env)
     if r.returncode not in ok: sys.exit(f'{c[0]} failed ({r.returncode}): {" ".join(map(str, c))[:300]}\n{r.stdout[-1500:]}{r.stderr[-1500:]}')
@@ -88,6 +94,32 @@ def apex_member(apex, inner, dst):
     assert os.path.exists(dst) and os.path.getsize(dst) > 0, f'{inner} not in {apex}'
 def patched(tool, path, name):
     src = tmpf(name + '.orig', cat(path)); out = wp(name + '.p'); py(tool, src, out); return out
+
+def install_camera_lens(enabled, apktool=None):
+    if not enabled:
+        return
+    import patch_camera_lens as lens
+    camera_path = '/system/priv-app/SamsungCamera/SamsungCamera.apk'
+    original = cat(camera_path)
+    if hashlib.sha256(original).hexdigest() != lens.DONOR_APK_SHA256:
+        raise ValueError('camera lens patch requires the pinned original donor APK; changed or already-patched APK refused')
+    executable = shutil.which(apktool or 'apktool')
+    if not executable:
+        raise ValueError('camera lens patch needs apktool on PATH or --apktool PATH')
+    source = Path(tmpf('SamsungCamera.orig.apk', original))
+    with tempfile.TemporaryDirectory(prefix='camera-lens-', dir=W) as temporary:
+        dex = lens.build(source, Path(executable), Path(temporary))
+    if set(dex) != set(lens.REPLACED_DEX):
+        raise ValueError('camera lens rebuild must replace only classes2.dex and classes4.dex')
+    patched_apk = lens.splice_dex(original, dex)
+    lens.verify_splice(original, patched_apk, dex)
+    replace(camera_path, tmpf('SamsungCamera.lens.apk', patched_apk))
+    for abi in ('arm', 'arm64'):
+        for extension in ('odex', 'vdex'):
+            preopt = f'/system/priv-app/SamsungCamera/oat/{abi}/SamsungCamera.{extension}'
+            if exists(preopt):
+                cmds.append('rm ' + preopt)
+    print('5b camera lens: host-validated, runtime unverified; APK SHA-256 ' + hashlib.sha256(patched_apk).hexdigest())
 
 print('0 image copy')
 if os.path.exists(a.out): os.remove(a.out)
@@ -190,7 +222,7 @@ if a.systemui_face_nullguard:
         if exists(preopt):
             cmds.append(f'rm {preopt}')
 if a.camera_profile_dir:
-    print('5b camera: validated M30s sizes and lens IDs, original APK retained')
+    print('5b camera XML: validated M30s sizes and lens IDs')
     with open(os.path.join(a.camera_profile_dir, 'receipt.json')) as stream:
         profile = json.load(stream)
     if profile.get('status') != 'HOST_VALIDATED_RUNTIME_UNVERIFIED':
@@ -205,6 +237,7 @@ if a.camera_profile_dir:
         if hashlib.sha256(generated).hexdigest() != profile['outputs'][name]:
             sys.exit('camera profile output checksum mismatch: ' + name)
         replace(path, source)
+install_camera_lens(a.camera_lens, a.apktool)
 if a.bounded_video_fread:
     print('5b video: bound encoder process-name fread, retain FORTIFY and original ABI')
     stagefright_path = '/system/lib64/libstagefright.so'
