@@ -140,3 +140,65 @@ Do not label successful host tests or the earlier preset save as that acceptance
 For the native root cause, a fresh request-start log plus DressRoom worker
 stacks is still needed to distinguish init, capture, categorization, cancellation
 and callback delivery. This desk task did not acquire those device observations.
+
+## Parent review and host candidate
+
+Five real-donor checks pass again after a fresh parent Apktool decode. Parent
+process maps show both ArcSoft object-capture libraries actually loaded in
+DressRoom; a missing loader dependency is not established. A bounded DEX
+literal scan of all 348 donor APKs finds related code in 11 packages: HoneyBoard,
+SmartCapture, StickerCenter, VideoTrimmer, DressRoom, PhotoEditor, PhotoRemaster,
+Contacts, Gallery, VideoPlayer and vexfwk. This scan identifies potential
+consumers, not measured use or guaranteed safe fallback in each app.
+
+An unflashed parent candidate relocates only the pinned JNI file as described
+above. It is cloned from the working wallpaper/Bluetooth image, SHA-256
+`2c8bd3d67a376282ce6654f3945f307f1db7256ac227696d8326d54f9cb01d0f`.
+Private candidate:
+
+```text
+/Users/manvindar.singh/Aistuff/m30s-pixel-port/fw-oneui9/work/out/system-oneui9-wallpaper-basic.img
+SHA-256 f768585a84d1f776a6cad7d26ab55200c5078c90b936de027e8b07fb320b8a3c
+Size 5,033,164,800 bytes
+```
+
+`e2fsck -fn` exits 0. All 40 baseline protected/restored/dependency hashes,
+the original ArcSoft core library and the relocated JNI bytes pass (42 checks).
+The original JNI path is absent; its backup retains mode 0644, owner/group 0,
+original timestamps and `u:object_r:system_lib_file:s0`. The image has
+31,637,504 free bytes. Host windows 0/3/7/8/16/18 differ; these are host
+comparisons, not phone readbacks. The source and rollback image remain intact.
+
+The private composer, command log, filesystem-check log, candidate receipt,
+native dependencies, process maps and consumer inventory are retained under
+`fw-oneui9/work/wallpaper-object-native-20261109/`. A metadata parser stopped
+the first composition before image edits; the unchanged task clone was
+hash-verified and discarded before the corrected run.
+
+This is a **global capability reduction awaiting scope review**, not a deployed
+wallpaper fix. No phone mount, file relocation, flash or restart was performed.
+DressRoom has a distinct mount namespace, but no overlay filesystem is
+registered in the saved `/proc/filesystems` output; an isolated mount trial was
+not implemented or attempted. The parent's next decision is whether this global
+fallback is acceptable or a narrower runtime remedy is required.
+
+If this exact candidate is accepted, the existing system-only helpers in
+[FACE-REFLASH.md](FACE-REFLASH.md) provide serial, vendor, TWRP, resolved
+partition/size, unmounted, write and all 19 readback gates:
+
+```sh
+task_image="$PWD/fw-oneui9/work/out/system-oneui9-wallpaper-basic.img"
+task_sha=f768585a84d1f776a6cad7d26ab55200c5078c90b936de027e8b07fb320b8a3c
+task_verify_host
+task_enter_recovery
+task_write_verify_system
+"$task_adb" -s "$task_serial" reboot
+```
+
+Rollback uses the same gates with `system-oneui9-wallpaper.img` and its
+`2c8bd3d…` hash above. Neither packet has been run for this candidate. Before
+completion, require the owner's exact stalled apply path, actual identifier
+change, normal-restart persistence, prior preset/editor checks and at least
+300 seconds of core/Bluetooth/fingerprint/SDHMS observation. Also check basic
+launches and crash logs for retained potential consumer apps. No photo, message,
+contact, history or media content needs to be opened for those basic checks.
