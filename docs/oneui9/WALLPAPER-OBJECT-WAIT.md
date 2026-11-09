@@ -236,20 +236,27 @@ DressRoom, alone in `mnt:[4026534143]`, with unchanged original APK/JNI hashes.
 The bounded app-only mount succeeds. A Java probe inside that namespace confirms
 the availability gate is false; the original global JNI/APK, four retained
 library hashes and system_server/SystemUI/Bluetooth process IDs remain unchanged.
-**The owner's actual wallpaper apply and rollback are still pending.** No
-wallpaper-save, whole-phone restart or persistent repair is claimed yet.
+No wallpaper-save, whole-phone restart or persistent repair was verified during
+this trial. At 23:41 UTC, fresh inspection found Home, unchanged wallpaper IDs
+22/21 and no DressRoom process. Android's event log records PID 28619 killed
+as `empty #31` at phone time 16:41:52, followed by `am_proc_died`. This removed
+the temporary process namespace naturally; no restore command was issued to a
+missing process. Original global APK/JNI hashes and core process IDs still match.
 
 This is a volatile process view. Process exit or reboot removes it; it is not
 integrated into init or the firmware builder. Object/depth cutouts are unavailable
 inside this DressRoom process during the trial. Other app namespaces retain
-their original library view. A temporary plugged-in screen-awake value 3 prevents
-the preview closing during the test; restore its original value 0 afterward.
+their original library view. The temporary plugged-in screen-awake value 3 has been restored to its original
+value 0 and verified. The same owner preview must be reopened before a fresh
+comparison; Home alone cannot establish success.
 
 Private source hashes, red/green receipts, app preflight, apply receipt, namespace
 probe and live logs are under
 `fw-oneui9/work/wallpaper-object-native-20261109/scope-probe/`. The repository
 helper bytes match the compiled private source recorded by the app receipt.
-The exact current operator commands are:
+The prior operator commands are shown below for provenance. PID 28619 has exited;
+**do not run these commands with its stale identity**. Any fresh trial requires
+new process, namespace, hash and exclusive-membership gates:
 
 ```sh
 task_adb=/Users/manvindar.singh/Library/Android/sdk/platform-tools/adb
@@ -262,8 +269,10 @@ task_helper=/data/local/tmp/pam-object-scope-probe-20261109/dressroom_helper
 "$task_adb" -s "$task_serial" shell settings put global stay_on_while_plugged_in 0
 ```
 
-The apply command above has already run once: do not duplicate it. Rollback has
-not yet run. Recompile with the installed Android NDK's
+The apply command above ran once. Its process view expired naturally when the
+process exited. Private `expired-trial-receipt.json` records the event log,
+current hashes, unchanged wallpaper IDs and restored screen-awake setting.
+Recompile with the installed Android NDK's
 `aarch64-linux-android26-clang -O2 -Wall -Wextra -Werror`; compile PamPathProbe
 with `javac --release 8` and SDK `d8 --min-api 26`. Only the generated binary/DEX
 and probe script are staged in the named private phone scratch directory.

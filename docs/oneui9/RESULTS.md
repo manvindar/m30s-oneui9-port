@@ -268,3 +268,21 @@ this path. Details and evidence limits are in WALLPAPER-DEPS.md.
 System_server 5432, SystemUI 6091 and Bluetooth 6182 remain alive with unchanged
 process IDs. The temporary plugged-in screen-awake setting is restored to its
 original value 0. No restart, new flash or wallpaper fix is claimed here.
+
+### DressRoom-only availability trial expired without apply acceptance
+
+The temporary trial omitted only the ArcSoft object-capture Java Native
+Interface (JNI) entry from DressRoom's isolated library view. A Java path probe
+confirmed the availability gate false; the original APK, global JNI and retained
+core-library hashes were unchanged. The owner's wallpaper save was not verified.
+
+A fresh 23:41 UTC screenshot shows Home, with wallpaper IDs still Home 22 /
+Lock 21. Android killed the idle DressRoom process 28619 as `empty #31` at
+phone time 16:41:52; its process namespace trial expired naturally. The logs
+record process exit rather than an app crash. Original APK/JNI hashes and core
+process IDs 5432/6091/6182 still match; the temporary screen-awake setting is
+restored to its original 0 and verified. No global fallback image was flashed.
+
+The same owner preview is needed for a fresh guarded comparison. Applying,
+wallpaper identifier change and restart persistence remain unverified. Details:
+[WALLPAPER-OBJECT-WAIT.md](WALLPAPER-OBJECT-WAIT.md).
