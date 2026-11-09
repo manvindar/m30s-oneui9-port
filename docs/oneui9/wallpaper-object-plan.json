@@ -1,0 +1,106 @@
+{
+  "status": "OFFLINE_CANDIDATE_ONLY_NOT_APPLIED_NOT_RUNTIME_VERIFIED",
+  "apk_sha256": "03a571c1feb335403934845b63536a2ec588278abec0fe12c397cf67b1d1fd11",
+  "floating_sha256": "26a2badaad735f3fa0bf91e22700ebc72f270ac47d08f74b0f4cac18bd6c692a",
+  "clipping_mode": "",
+  "provider": "ArcSoftObjectCaptureImpl",
+  "xml_patch": null,
+  "method_evidence": [
+    {
+      "path": "smali/com/arcsoft/libobjectcapture/ArcObjectCaptureUtil.smali",
+      "signature": "public static isSupportObjectCapture()Z",
+      "line": 44,
+      "sha256": "40e1c59727927bac429c7e4602851520984f6247f2825f296f6d773b49be381e"
+    },
+    {
+      "path": "smali/com/arcsoft/libobjectcapture/ArcObjectCaptureUtil.smali",
+      "signature": "public static fileIsExist(Ljava/lang/String;)Z",
+      "line": 15,
+      "sha256": "3821e5665e20c3ca2a9228ceafd67ac8856c8ed0ecc5b43e9e428075e5d8033b"
+    },
+    {
+      "path": "smali_classes2/c7/b0.smali",
+      "signature": "public q3(Landroid/util/Size;)Landroid/graphics/Bitmap;",
+      "line": 3832,
+      "sha256": "69fea651ff699da185b4c1ab90380a9b0ff4173871ab58a0b104dd65e244489f"
+    },
+    {
+      "path": "smali_classes2/c7/b0.smali",
+      "signature": "public final H1()V",
+      "line": 779,
+      "sha256": "e2053b4b7289499a304e025f338fcf861954188264e1c8f84bde9bf43d8442f7"
+    },
+    {
+      "path": "smali_classes2/c7/w.smali",
+      "signature": "public final run()V",
+      "line": 30,
+      "sha256": "9d2879046a5257c95bde87fff047c26d1db7637ddffb53e137c74520ce21b57e"
+    }
+  ],
+  "candidate": {
+    "operation": "relocate_one_regular_file",
+    "from": "/system/lib64/libobjectcapture_jni.arcsoft.so",
+    "to": "/system/etc/m30s-disabled-features/libobjectcapture_jni.arcsoft.so",
+    "sha256_before_and_after": "1de88658450c81dcb17557c5d0edafe94817cf5350e84b9df9b9de99d286c5be",
+    "size_bytes": 240232,
+    "preserve_mode_uid_gid_and_selinux_label": true,
+    "rollback": {
+      "from": "/system/etc/m30s-disabled-features/libobjectcapture_jni.arcsoft.so",
+      "to": "/system/lib64/libobjectcapture_jni.arcsoft.so"
+    },
+    "scope": "GLOBAL ArcSoft capture capability; other consumers affected",
+    "activation": "requires parent review and a reversible runtime trial first"
+  },
+  "expected_static_effect": "Absent JNI pathname -> support false -> U1 false -> q3 bypasses object wait; runGetObject uses unsupported fallback. This predicts only bypass of the object wait, not successful wallpaper completion.",
+  "snap_causality": "UNPROVEN; do not attribute the object stall to concurrent IPService logs",
+  "retain": [
+    "/system/lib64/libobjectcapture.arcsoft.so",
+    "original APK bytes and signatures",
+    "floating_feature.xml",
+    "framework/services/auth/policy/media and camera profile"
+  ],
+  "donor_artifacts": [
+    {
+      "path": "/system/etc/floating_feature.xml",
+      "size": 33027,
+      "sha256": "cf823f918085360ca0d123a7f6c0da5b8319c52dbb62e9b28316e44df2b6790f"
+    },
+    {
+      "path": "/system/lib64/libobjectcapture.arcsoft.so",
+      "size": 73558008,
+      "sha256": "daf8ce058c00263af3a85f61eb86b0e3740e6e0aa85e9a195051ffa145e8cab5"
+    },
+    {
+      "path": "/system/lib64/libobjectcapture_jni.arcsoft.so",
+      "size": 240232,
+      "sha256": "1de88658450c81dcb17557c5d0edafe94817cf5350e84b9df9b9de99d286c5be"
+    },
+    {
+      "path": "/system/lib64/libsnap_aidl.snap.samsung.so",
+      "size": 168600,
+      "sha256": "fa639e115f3f27789aad797608e0cc6e2815171467e5da54b23d9ea05cfd05ce"
+    },
+    {
+      "path": "/system/lib64/vendor.samsung.hardware.snap-V3-ndk.so",
+      "size": 168688,
+      "sha256": "909dac25069fb2a2895990382db370c093f25fa676124ee8c63ddaa6a3ce02f4"
+    },
+    {
+      "path": "/system/priv-app/IPService/IPService.apk",
+      "size": 4535296,
+      "sha256": "1c9788a91f7b5a93cc1aa7abc91304811093ecf3e0aff82069f303ad6ea1e6b2"
+    }
+  ],
+  "dex_sha256": {
+    "classes.dex": "4932865c7ba4aea56e7758add89655baca36993e297384a26bd6b33116816f19",
+    "classes2.dex": "0bc2511b796586fa5efa813c7c862ac5f2c94e55f123a781d65372d083b8ba67",
+    "classes3.dex": "3bf4bb225f6c829f0b969dc12d298c7316774d0bec1299a243234dfb34b612c9"
+  },
+  "validation": {
+    "host_tests": 5,
+    "passed": 5,
+    "skipped": 0,
+    "android_or_jni_execution": false,
+    "snap_root_cause_established": false
+  }
+}
