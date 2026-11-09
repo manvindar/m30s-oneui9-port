@@ -202,3 +202,68 @@ change, normal-restart persistence, prior preset/editor checks and at least
 300 seconds of core/Bluetooth/fingerprint/SDHMS observation. Also check basic
 launches and crash logs for retained potential consumer apps. No photo, message,
 contact, history or media content needs to be opened for those basic checks.
+
+## Parent process-scoped availability trial
+
+The global image remains **unflashed**. A narrower runtime trial now hides the
+JNI entry only in the existing DressRoom process's mount namespace. The helper
+source is in [wallpaper_scope_probe](../../tools/oneui/wallpaper_scope_probe/).
+It makes a temporary library-directory view using 1,411 original file bind
+mounts, six directories and seven original symlinks, omitting exactly the JNI
+filename. It copies no library payload and modifies no system file or APK.
+Directory/symlink ownership, mode, labels and timestamps are preserved; regular
+file bind mounts expose the original inodes and bytes.
+
+The first helper experiment used a regular proc-file mask. Actual Android
+`File.exists` still returned true, so that approach was rejected. The new
+helper-only mirror test returns `exists=false directory=false gate=false` for
+the omitted JNI entry and true for the retained core library. Core, libmpbase,
+libandroid_runtime and libstagefright hashes match the original namespace.
+The original namespace, JNI hash and core process IDs are unchanged. The
+test asserting an unavailable gate failed on the first approach and passed
+on the mirror. A separate wrong-process identity test failed before the
+identity guard was implemented and now rejects PID 1 with exit 2.
+
+App mode requires the exact DressRoom process name, its freshly measured mount
+namespace and exactly one existing member of that namespace. It refuses a
+missing/changed JNI or duplicate trial. Rollback checks that the visible
+library-directory device and inode equal the owned task mirror before detaching
+it. Error cleanup detaches only the helper's own recorded mounts. Default mode
+always creates a new helper namespace and cannot alter an existing app view.
+
+The owner answered Ready for the test. Fresh gates identify PID 28619 as
+DressRoom, alone in `mnt:[4026534143]`, with unchanged original APK/JNI hashes.
+The bounded app-only mount succeeds. A Java probe inside that namespace confirms
+the availability gate is false; the original global JNI/APK, four retained
+library hashes and system_server/SystemUI/Bluetooth process IDs remain unchanged.
+**The owner's actual wallpaper apply and rollback are still pending.** No
+wallpaper-save, whole-phone restart or persistent repair is claimed yet.
+
+This is a volatile process view. Process exit or reboot removes it; it is not
+integrated into init or the firmware builder. Object/depth cutouts are unavailable
+inside this DressRoom process during the trial. Other app namespaces retain
+their original library view. A temporary plugged-in screen-awake value 3 prevents
+the preview closing during the test; restore its original value 0 afterward.
+
+Private source hashes, red/green receipts, app preflight, apply receipt, namespace
+probe and live logs are under
+`fw-oneui9/work/wallpaper-object-native-20261109/scope-probe/`. The repository
+helper bytes match the compiled private source recorded by the app receipt.
+The exact current operator commands are:
+
+```sh
+task_adb=/Users/manvindar.singh/Library/Android/sdk/platform-tools/adb
+task_serial=RZ8M9187SXD
+task_helper=/data/local/tmp/pam-object-scope-probe-20261109/dressroom_helper
+# Use only after fresh identity/hash/exclusive-namespace gates and owner UI readiness.
+"$task_adb" -s "$task_serial" shell "$task_helper --apply 28619 mnt:[4026534143]"
+# Roll back the owned view after the bounded trial; refuse a changed PID/namespace.
+"$task_adb" -s "$task_serial" shell "$task_helper --restore 28619 mnt:[4026534143]"
+"$task_adb" -s "$task_serial" shell settings put global stay_on_while_plugged_in 0
+```
+
+The apply command above has already run once: do not duplicate it. Rollback has
+not yet run. Recompile with the installed Android NDK's
+`aarch64-linux-android26-clang -O2 -Wall -Wextra -Werror`; compile PamPathProbe
+with `javac --release 8` and SDK `d8 --min-api 26`. Only the generated binary/DEX
+and probe script are staged in the named private phone scratch directory.
