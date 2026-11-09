@@ -1,8 +1,8 @@
 # Bluetooth startup: original Samsung VaultKeeper compatibility
 
 The native startup trial reaches **ON** without changing Bluetooth code or the
-global security service. Permanent-image and post-restart acceptance remain open
-at this preparation checkpoint. Scan, pairing and audio have not passed.
+global security service. The system image passed all 19 readback windows before restart;
+post-restart acceptance remains open at this checkpoint. Scan, pairing and audio have not passed.
 
 ## Two observed failures
 
@@ -116,3 +116,12 @@ the actual Bluetooth process's library maps and real-time budget, original
 global VaultKeeper hash, fingerprint provider and retained thermal service.
 Record scan separately from ON; pairing, reconnect and headset audio require
 actual devices and remain unverified until measured.
+
+## Flash checkpoint
+
+The single non-PTY system-only stream completed at 21:39:11 UTC with exit 0.
+All 19 raw hash windows matched the unchanged candidate at 21:40:21 UTC before
+normal reboot. Serial, original vendor model, TWRP, resolved partition, size and
+unmounted state passed. No corrective rewrite, reset, cache deletion or other
+partition write was performed. Boot and Bluetooth stability are being checked;
+this readback milestone alone is not a functional Bluetooth pass.

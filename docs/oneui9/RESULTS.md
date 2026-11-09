@@ -183,7 +183,9 @@ Five real-input host tests pass. Candidate system-oneui9-bluetooth.img, SHA-256
 9643cdf725297ce4b88e5ba200afd631847b3f555526e0b60fd63f3ade741201, preserves all
 31 checked file hashes and passes e2fsck -fn; 100,298,752 bytes remain free. Its
 init action runs before zygote so the scoped libraries and budget survive boot.
-**Persistent flash and post-restart acceptance are not yet claimed.** The
+**Persistent system flash is verified:** the single shell-T stream completed
+with exit 0 at 21:39:11 UTC; all 19 raw windows matched at 21:40:21 UTC before
+normal reboot. No corrective write was needed. Post-restart acceptance remains open. The
 screen-off screenshot is excluded from visual acceptance; scan, pairing,
 reconnect and headset audio remain open. See BLUETOOTH-LEGACY.md for provenance,
 bounded source option, operator gates and rollback.
