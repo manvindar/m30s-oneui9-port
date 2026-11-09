@@ -13,8 +13,8 @@ The phone uses Samsung One UI Home, SystemUI, Settings and Camera with the M30s 
 | Samsung Camera photos | Rear preview restored by matching the vendor's resolutions and migrating only two incompatible saved resolution values. |
 | Samsung Camera video | Encoder repair is installed and hash-verified after reboot; the pre-reboot preview trial passed. Final preview/lens checks remain open; saved recording/playback remain owner tests. |
 | Notification / quick panel | Matched fresh-process trials retain the populated full grid and use Samsung's dark reduced-transparency fallback. |
-| Wallpaper and style / Weather | Home/Settings entry points, clock editor, colour palette and saving the existing Samsung preset pass after restoring ClockPack and Galaxy Themes system preloads. Themes starts; its Privacy Notice remains an owner choice. |
-| Basic apps | Galaxy Store, Clock, Messages, Calculator and Calendar are installed. Internet and Notes restoration still needs verification. |
+| Wallpaper and style / Weather | Home/Settings entry points, clock editor, colour palette and saving the existing Samsung preset pass after restoring ClockPack and Galaxy Themes system preloads. Themes starts; its Privacy Notice remains an owner choice. A further owner-reported wallpaper apply hang is under investigation. |
+| Basic apps | Galaxy Store, Clock, Messages, Calculator, Calendar, Samsung Browser, Notes and Google are installed. Home shortcut/widget placement and restart checks are in progress. |
 | Fingerprint | Provider registered; physical enrollment and unlock remain unverified. |
 | Thermal service | Original Samsung Device Health Manager Service retained. The donor GPU-frequency policy warning remains open. |
 
@@ -34,6 +34,7 @@ Compatibility options are explicit:
 - `--systemui-face-nullguard`: handles an unavailable face manager in one SystemUI method while preserving the original framework and PIN/fingerprint paths. See [FACE-REFLASH.md](docs/oneui9/FACE-REFLASH.md).
 - `--opaque-systemui`: uses Samsung's existing reduced-transparency UI path; requires the face nullguard and also affects other SystemUI blur surfaces.
 - `--camera-profile-dir`: applies hash-validated camera XMLs generated from the M30s hardware metadata. See [CAMERA-PROFILE.md](docs/oneui9/CAMERA-PROFILE.md).
+- `--camera-lens`: optional pinned Camera zoom-frame repair; host tested, phone acceptance pending. It retains APK metadata and removes only Camera’s stale preoptimization. See [CAMERA-LENS.md](docs/oneui9/CAMERA-LENS.md).
 - `--bluetooth-legacy-dir`: uses validated original M30s VaultKeeper libraries only inside Bluetooth, with unchanged native code and secure-storage checks. See [BLUETOOTH-LEGACY.md](docs/oneui9/BLUETOOTH-LEGACY.md).
 - `--bounded-video-fread`: changes the pinned encoder process-name read from 512 to 254 bytes in a 255-byte buffer, preserving its terminator and Android's bounds checks. See [the encoder repair](docs/stagefright-fread-patch.md).
 

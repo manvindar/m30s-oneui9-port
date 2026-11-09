@@ -228,3 +228,28 @@ A bounded AndroidRuntime capture contains none of the prior provider/platformApi
 or related package Java failures; core and Bluetooth PIDs remain unchanged
 after these actions. Full packet/evidence limits: WALLPAPER-DEPS.md. Stock Home
 content and lens-switching runtime remain open.
+
+### Further wallpaper report and app restoration checkpoint
+
+The owner reports a wallpaper save remains on its applying animation. This is
+not covered by the earlier successful preset-save check. A subsequent read-only
+capture shows Home with Home wallpaper ID22 and lock ID21 still unchanged from
+that test; no related Java/native crash was found in the bounded logs. The exact
+wallpaper type and an active applying-screen capture are requested; no failure
+cause or repair is claimed yet. Phone input is left to the owner during this
+reproduction.
+
+Samsung Browser30.0.5.27 and Samsung Notes installed from their official Samsung
+Galaxy Store listings using normal installer prompts. Google installed from
+Google LLC's Play Store listing with the owner's existing beta enrollment;
+package paths and version dumps are retained privately. A stock Weather4x1
+widget renders its existing configured forecast. Browser has a Home shortcut;
+additional shortcut/Search placement, requested Weather city and a final
+restart/persistence check remain open. No app history, notes or user media
+were opened.
+
+The optional lens source builder was integrated after ten fresh real-artifact
+builder tests pass. It is off by default, pins the original Camera APK, preserves
+unrelated APK members/signing-block bytes/native alignment and removes only
+Camera's stale odex/vdex. The original Camera APK is still on the phone; lens
+preview, persistent image and runtime checks remain unverified.
