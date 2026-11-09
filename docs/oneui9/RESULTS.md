@@ -189,3 +189,19 @@ normal reboot. No corrective write was needed. Post-restart acceptance remains o
 screen-off screenshot is excluded from visual acceptance; scan, pairing,
 reconnect and headset audio remain open. See BLUETOOTH-LEGACY.md for provenance,
 bounded source option, operator gates and rollback.
+
+### Bluetooth restart and discovery acceptance: 2026-11-09
+
+All 19 raw readback windows passed before restart. Eleven runtime samples over
+300.360 seconds retain system_server 5435, SystemUI 6094 and Bluetooth 6171;
+boot is completed and Bluetooth is ON throughout. All 31 unique file hashes
+pass, actual app maps show the original M30s VaultKeeper/HIDL libraries, the
+global donor library is unchanged and foreground/root real-time budgets stay
+50,000/950,000µs. Fingerprint reports zero HAL deaths and SDHMS is retained.
+Bluetooth reports zero crashes since boot. The Settings screen displays ON
+and three discovered devices; its manager dump reports active discovery.
+At eleven minutes the same processes remain and the adapter is still ON.
+No pairing or connection was performed; audio/reconnect remain owner tests.
+Private evidence: `bluetooth-20261109/runtime-assessment.json`, runtime receipt,
+`ui-check-receipt.json`, `bluetooth-settings.png` and `settings-manager.log`.
+Wallpaper editing and stock Home layout remain separate unfinished work.

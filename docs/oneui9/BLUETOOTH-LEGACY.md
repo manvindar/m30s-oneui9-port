@@ -2,7 +2,7 @@
 
 The native startup trial reaches **ON** without changing Bluetooth code or the
 global security service. The system image passed all 19 readback windows before restart;
-post-restart acceptance remains open at this checkpoint. Scan, pairing and audio have not passed.
+post-restart startup and scan checks pass. Pairing and audio remain untested.
 
 ## Two observed failures
 
@@ -125,3 +125,20 @@ normal reboot. Serial, original vendor model, TWRP, resolved partition, size and
 unmounted state passed. No corrective rewrite, reset, cache deletion or other
 partition write was performed. Boot and Bluetooth stability are being checked;
 this readback milestone alone is not a functional Bluetooth pass.
+
+## Measured restart and scan result
+
+The persistent image passed all 19 raw readback windows before reboot. Eleven
+samples over 300.360 seconds retained system_server 5435, SystemUI 6094 and
+Bluetooth 6171, with boot completed and the adapter ON in every sample. All
+31 unique file hashes match; app maps contain the original M30s VaultKeeper
+client. The global donor client remains unchanged, the foreground budget is
+50,000µs, root budget is 950,000µs and period is 1,000,000µs. Fingerprint reports
+zero HAL deaths; SDHMS remains running. Bluetooth reports zero crashes since boot.
+
+A later Settings screenshot renders ON and three available devices. The matched
+manager dump reports discovery active. A fresh check at eleven minutes still
+shows the same core and Bluetooth process IDs and adapter ON. No device was
+paired or connected; pairing, reconnect and audio remain untested. Private
+evidence: `bluetooth-20261109/{runtime-receipt,runtime-assessment,ui-check-receipt}.json`,
+`bluetooth-settings.png` and `settings-manager.log`.
