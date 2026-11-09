@@ -13,7 +13,7 @@ The phone uses Samsung One UI Home, SystemUI, Settings and Camera with the M30s 
 | Samsung Camera photos | Rear preview restored by matching the vendor's resolutions and migrating only two incompatible saved resolution values. |
 | Samsung Camera video | H.264 encoder buffer-bound repair passes seven real-binary host checks and a live video-preview / return-to-Photo trial. Saved recording and playback remain owner tests. |
 | Notification / quick panel | Matched fresh-process trials retain the populated full grid and use Samsung's dark reduced-transparency fallback. |
-| Wallpaper and style / Weather | Original signed DressRoom and Weather APKs restored in the prepared image; all 11 checked wallpaper library, permission and preload dependencies retained. System write reported completion; USB readback and post-restart launch checks are pending. |
+| Wallpaper and style / Weather | Original signed DressRoom and Weather APKs restored in the prepared image; all 11 checked wallpaper library, permission and preload dependencies retained. All 19 readback windows passed after correcting the interrupted write; post-restart launch checks are in progress. |
 | Basic apps | Galaxy Store, Clock, Messages, Calculator and Calendar are installed. Internet and Notes restoration still needs verification. |
 | Fingerprint | Provider registered; physical enrollment and unlock remain unverified. |
 | Thermal service | Original Samsung Device Health Manager Service retained. The donor GPU-frequency policy warning remains open. |
@@ -22,7 +22,7 @@ The phone uses Samsung One UI Home, SystemUI, Settings and Camera with the M30s 
 
 Bluetooth native scheduling crashes and the missing Fkeymaster service remain open. Audio, SIM calls/data, hotspot, sensors and physical fingerprint behavior have incomplete functional coverage. Enumeration of a service or hardware abstraction layer is recorded separately from a working feature.
 
-[RESULTS.md](docs/oneui9/RESULTS.md) contains the measured outcomes and their limits. The latest system write is held in TWRP after a USB disconnection; all 19 readbacks must pass before reboot. The stable rollback image remains intact.
+[RESULTS.md](docs/oneui9/RESULTS.md) contains the measured outcomes and their limits. The interrupted system write was diagnosed and corrected only in the differing ranges. All 19 readbacks passed before reboot; final runtime and screen checks are in progress. The stable rollback image remains intact.
 
 ## Build and validation
 
