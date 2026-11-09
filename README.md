@@ -8,21 +8,21 @@ The phone uses Samsung One UI Home, SystemUI, Settings and Camera with the M30s 
 
 | Component | Verified status |
 | --- | --- |
-| Boot and SystemUI | System-only nullguard rollout passed all 19 readback windows and a five-minute stability check. Original framework retained. |
-| One UI Home | Stock Samsung launcher, updated on the phone to 18.0.07.61. `TouchWizHome_2017.apk` is a historical filename; inspect the installed version. |
+| Boot and SystemUI | Latest system-only rollout passed all 19 readback windows, 25 protected/restored/dependency file hashes and 11 stability samples over five minutes. Original framework retained. |
+| One UI Home | Samsung launcher 18.0.07.61. The existing analog widget and sparse layout remain; a stock Samsung home arrangement is pending. `TouchWizHome_2017.apk` is a historical filename. |
 | Samsung Camera photos | Rear preview restored by matching the vendor's resolutions and migrating only two incompatible saved resolution values. |
-| Samsung Camera video | H.264 encoder buffer-bound repair passes seven real-binary host checks and a live video-preview / return-to-Photo trial. Saved recording and playback remain owner tests. |
+| Samsung Camera video | Encoder repair is installed and hash-verified after reboot; the pre-reboot preview trial passed. Final preview/lens checks remain open; saved recording/playback remain owner tests. |
 | Notification / quick panel | Matched fresh-process trials retain the populated full grid and use Samsung's dark reduced-transparency fallback. |
-| Wallpaper and style / Weather | Original signed DressRoom and Weather APKs restored in the prepared image; all 11 checked wallpaper library, permission and preload dependencies retained. All 19 readback windows passed after correcting the interrupted write; post-restart launch checks are in progress. |
+| Wallpaper and style / Weather | Original signed apps and checked dependencies installed. Wallpaper and style opens, but editing fails on a missing Always On Display provider; Galaxy Themes also fails to initialize. Dependency repair is in progress. |
 | Basic apps | Galaxy Store, Clock, Messages, Calculator and Calendar are installed. Internet and Notes restoration still needs verification. |
 | Fingerprint | Provider registered; physical enrollment and unlock remain unverified. |
 | Thermal service | Original Samsung Device Health Manager Service retained. The donor GPU-frequency policy warning remains open. |
 
 **Open camera issue:** switching 2× → 1× can select ultra-wide instead of the main lens in Photo and Video. This is being investigated separately; the other validated fixes are being rolled out without waiting for it.
 
-Bluetooth native scheduling crashes and the missing Fkeymaster service remain open. Audio, SIM calls/data, hotspot, sensors and physical fingerprint behavior have incomplete functional coverage. Enumeration of a service or hardware abstraction layer is recorded separately from a working feature.
+Bluetooth scheduling failure is cleared in a temporary CPU-budget trial, but Bluetooth Low Energy startup still times out; no scan, pairing or audio pass is claimed. The missing Fkeymaster service remains open. Audio, SIM calls/data, hotspot, sensors and physical fingerprint behavior have incomplete functional coverage. Enumeration of a service or hardware abstraction layer is recorded separately from a working feature.
 
-[RESULTS.md](docs/oneui9/RESULTS.md) contains the measured outcomes and their limits. The interrupted system write was diagnosed and corrected only in the differing ranges. All 19 readbacks passed before reboot; final runtime and screen checks are in progress. The stable rollback image remains intact.
+[RESULTS.md](docs/oneui9/RESULTS.md) contains the measured outcomes and their limits. The interrupted system write was diagnosed and corrected only in the differing ranges. All 19 readbacks passed before reboot and the five-minute core stability gate passed; app and screen acceptance remains incomplete. The stable rollback image remains intact.
 
 ## Build and validation
 
