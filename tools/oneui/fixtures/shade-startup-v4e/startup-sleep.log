@@ -1,0 +1,5 @@
+11-09 23:09:16.054   930   930 V SystemUIPostBootTiming : StartPostServices  com.android.systemui.dreams.DreamMonitor took to complete: 2ms
+11-09 23:09:18.333   930  1021 D RestartDozeListener: Restarting sleep state
+11-09 23:09:18.442   930  1021 D RestartDozeListener: Restarting goToSleep
+11-09 23:09:18.443  5432  6032 D PowerManagerService: [api] goToSleep (uid: 10168 pid: 930) eventTime = 29432566
+11-09 23:09:18.445  5432  6032 I PowerManagerService: Going to sleep due to application (uid 10168, screenOffTimeout=30000, activityTimeoutWM=-1, maxDimRatio=0.333, maxDimDur=20000)...

@@ -446,8 +446,17 @@ retained. Ten donor tests and source syntax assembly pass. Root then authorized
 host-only assembly: APK `d2e1ef7e…a9e1c4` changes only the reviewed alpha method
 in `classes2.dex`; all 16,612 classes compare, other DEX/resources remain exact,
 member offsets/signing bytes are retained, and integrity/alignment pass with
-expected ordinary signature failure. A new v4e operator/postflight packet is
-prepared for independent review, with fresh gates, interval capture and raw
-scene evidence. Common panel appearance and all runtime acceptance remain
-unverified; no phone operation or live retry occurred. Exact limits and receipts:
-[SHADE-CUSTOM-ALPHA.md](SHADE-CUSTOM-ALPHA.md).
+expected ordinary signature failure. Root released one v4e operator/postflight
+comparison. It stopped at the Home awake gate after the unchanged startup
+listener's application-triggered sleep. No PNG, warm helper admission, drawer
+scene or measured pairs were produced. Original APK/process view, metadata,
+protected state, complete mounts, transparency and stay-awake state were
+restored and independently verified. The release is consumed; normal-process
+maxAlpha 0.95 / shouldBeGone false logs establish entry behavior only.
+
+Common panel appearance and all capture/visual/gesture/persistence acceptance
+remain unverified. The separately prepared v4f operator retains the exact APK,
+waits for actual startup sleep completion and proposes one wake before stable
+Awake and screenshot boundary checks. It remains host-only, pending exact
+review/release; no additional phone operation occurred. Outcome/source pins
+and limits: [SHADE-STARTUP-RESTORE.md](SHADE-STARTUP-RESTORE.md).

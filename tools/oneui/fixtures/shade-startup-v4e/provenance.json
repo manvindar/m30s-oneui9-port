@@ -1,0 +1,73 @@
+{
+  "trial_receipt_sha256": "92aeb8a5b9a889dcf88ab26824a447944358a9a9cde27811fa5a893747c1d8b9",
+  "actual": {
+    "power-dozing.txt": {
+      "source_private": "capture-stock-v4e-home-power.txt",
+      "source_sha256": "ab5cea07d08080b9d9c6a4cab646d5b64dab492c8690b9511c0522684c29c0ad",
+      "source_lines": [
+        3,
+        7,
+        8,
+        9,
+        10,
+        14,
+        38,
+        39,
+        40,
+        50,
+        541
+      ],
+      "fixture_sha256": "69050882764f47749039acba4b6c5a2c1248e11de2958db832f8fed6159b2feb",
+      "kind": "Exact bounded fields from actual failed v4e observation; omitted unrelated fields"
+    },
+    "window-home.txt": {
+      "source_private": "capture-stock-v4e-home-window.txt",
+      "source_sha256": "5b31790ebd87072c3d7715d2b0663853f6d18b0c50821e08f429c647e1e07328",
+      "source_lines": [
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        197,
+        198
+      ],
+      "fixture_sha256": "e56368fc5315f8746339451df83ce82405071a57cb410ebef75a2d421848d597",
+      "kind": "Exact bounded fields from actual failed v4e observation; omitted unrelated fields"
+    },
+    "activity-home.txt": {
+      "source_private": "capture-stock-v4e-home-activity.txt",
+      "source_sha256": "0e8ffdf021612b3c060870b15c2bba72c9fd553840d0b526e2b641a795abee20",
+      "source_lines": [
+        10,
+        946
+      ],
+      "fixture_sha256": "07500bc44f44fc2aa6afb90f303b3f18a95026d140caa2a6ccb81bd5d3c72eb6",
+      "kind": "Exact bounded fields from actual failed v4e observation; omitted unrelated fields"
+    },
+    "startup-sleep.log": {
+      "source_private": "capture-stock-v4e-first-failure-runtime.log",
+      "source_sha256": "f9f496ba8d4afe58000dbd8e333892deb190eb563893f22327bfbb3f2b7a8290",
+      "source_lines": [
+        10754,
+        13278,
+        13392,
+        13393,
+        13401
+      ],
+      "fixture_sha256": "891c9c8f0d0f0e1e031a33ff066c939af88a48e527a083142a3f413be6a77949",
+      "kind": "Exact bounded fields from actual failed v4e observation; omitted unrelated fields"
+    }
+  },
+  "limits": "These are failed observations, not a successful Awake or callback completion capture. Tests explicitly derive synthetic stable states by changing only stated fields."
+}

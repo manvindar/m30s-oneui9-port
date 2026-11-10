@@ -515,6 +515,11 @@ Root subsequently authorized host-only APK assembly and a new frozen packet:
 candidate `d2e1ef7e…a9e1c4` changes only the reviewed alpha method in
 `classes2.dex`, with all member offsets and signing bytes retained. The v4e
 operator adds fresh gates and raw visual-scene evidence to the v4d observer and
-inherits exact owned rollback. Both await independent review and a separate
-live release. No phone operation or runtime acceptance follows from assembly.
-Detailed build, scene/cache and appearance limits remain in the linked trace.
+inherits exact owned rollback. Root then released one v4e trial, which stopped
+before screenshots or drawer scenes because the unchanged startup sleep
+callback put the phone into Dozing. Exact original state was restored and
+independently checked. The release is consumed; no capture or appearance
+acceptance follows. A separately pinned host-only v4f operator observes actual
+startup sleep completion before proposing one wake, then checks coherent
+Awake/scene evidence. It requires new exact review/release. Outcome pins,
+source/fixture trace and limits: [SHADE-STARTUP-RESTORE.md](SHADE-STARTUP-RESTORE.md).

@@ -123,7 +123,7 @@ classes also assemble into a small syntax-only DEX. Root accepted source commit
 `3798982` for host APK assembly and a separately reviewed comparison packet.
 This is not Android runtime verification.
 
-## Assembled comparison candidate: v4e, held for review
+## Assembled comparison candidate and consumed v4e outcome
 
 The reviewed alpha method is now assembled onto stock-accessor/capture-v4 APK
 `1b282ced…8049`. Candidate `SystemUI.capture-v4-stock-alpha095.apk` has SHA-256
@@ -150,14 +150,25 @@ APK, metadata/label, protected state, root namespace, full raw mount inventory,
 settings and screen-awake restoration against this trial's fresh receipt.
 Early preflight failure leaves a host failure receipt and prevents blind retry.
 
-These artifacts are HOST ONLY, NOT LIVE RELEASED. The 0.95 scalar is a controlled
+Root subsequently released one exact v4e comparison. It stopped at the Home
+awake screenshot gate: the unchanged startup doze listener had put the phone
+into Dozing. No PNG, compact/full scene, warm capture admission or measured
+API pairs were produced. Exact original APK/process view, metadata, protected
+state, full raw mount inventory, transparency and stay-awake state were
+restored and independently checked. The trial release is consumed.
+
+The normal trial process logged maxAlpha 0.95 and shouldBeGone false, with
+collapsed fraction zero and no helper PASS. The 0.95 scalar remains a controlled
 comparison candidate; common-surface and bouncer appearance remain unknown.
 Admission requires a fresh normal-process helper PASS in each warm scene
 interval, followed by separate review of actual stock filtering/background and
 compact/full translucency and legibility. Six measured API pairs at 500 ms do
 not establish gestures or persistence. Shell/process resource configurations
-remain different. No phone call, bind, restart, retry, probe, theme/resource/
-setting mutation, image, native or framework work followed this assembly.
+remain different. The separately prepared v4f operator changes host startup
+sequencing only and retains this exact APK. It is held for independent review
+and a new exact release. Sleep evidence, outcome pins and limits are in
+[SHADE-STARTUP-RESTORE.md](SHADE-STARTUP-RESTORE.md). No additional phone operation
+or theme/resource/sleep-setting change followed v4e cleanup.
 
 ## Scene and cache evidence
 

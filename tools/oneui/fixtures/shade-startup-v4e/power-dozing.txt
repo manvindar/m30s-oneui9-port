@@ -1,0 +1,11 @@
+Power Manager State:
+  mWakefulness=Dozing
+  mWakefulnessChanging=true
+  mIsPowered=true
+  mPlugType=2
+  mStayOn=true
+  mLastWakeTime=29419445 (13636 ms ago)
+  mLastSleepTime=29432566 (515 ms ago)
+  mLastSleepReason=application
+Settings and Configuration:
+  mIsPowered=true
