@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "input_release": "oneui-inputs-prepared-d2e1ef7e-947641ce",
+  "base_sha256": "2c8bd3d67a376282ce6654f3945f307f1db7256ac227696d8326d54f9cb01d0f",
+  "replacements": [
+    {
+      "target": "/system/priv-app/DressRoom/DressRoom.apk",
+      "asset": "DressRoom.ordinary-v2.apk",
+      "size": 77665817,
+      "original_sha256": "03a571c1feb335403934845b63536a2ec588278abec0fe12c397cf67b1d1fd11",
+      "sha256": "947641ce628c8e1281359b0372cb969bea7c66cb85a97a7bcf9ac5854a309439",
+      "evidence": "Pinned one-method ordinary-image capability candidate; host QA accepted. Temporary SDK ordinary-image save passed; this APK is not phone/reboot verified."
+    },
+    {
+      "target": "/system/system_ext/priv-app/SystemUI/SystemUI.apk",
+      "asset": "SystemUI.capture-v4-stock-alpha095.apk",
+      "size": 108358219,
+      "original_sha256": "05845fb982248cb1889a8921d936bc690e94d8f305025284acfc5cd092c060da",
+      "sha256": "d2e1ef7e693d25a177bd97294af70a7fcc6de4fc5af641d139b28de727a9e1c4",
+      "evidence": "Consumed v4f normal-process capture, stock filter return and background application passed. Heavy beige tint/legibility failed and gesture smoothness remains unaccepted."
+    }
+  ],
+  "included": [
+    "All verified 2c8 checkpoint boot/fingerprint/face-guard/camera XML/video fread/Bluetooth/app preload fixes",
+    "DressRoom ordinary-image capability candidate",
+    "SystemUI HardwareBuffer capture transport, stock reduce-transparency accessor and custom alpha 0.95 comparison"
+  ],
+  "excluded": [
+    "Unassembled guarded lighter-tint source and consumer-generation proposals",
+    "Unverified optional camera lens APK patch",
+    "Global object JNI/native/framework/security changes",
+    "User-installed Browser, Notes and Google apps, Home layout and location/user data"
+  ],
+  "pending_acceptance": [
+    "Combined image flash/boot/reboot and persistence testing",
+    "Permanent DressRoom APK runtime/save validation",
+    "Drawer translucency, white-text legibility and gesture smoothness",
+    "Final video/optional lens checks and common/bouncer/secure scene appearance"
+  ]
+}

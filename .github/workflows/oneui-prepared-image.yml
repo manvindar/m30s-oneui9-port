@@ -1,0 +1,60 @@
+name: One UI prepared fixes experimental image
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: oneui-image-release
+  cancel-in-progress: false
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ONEUI_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Require private repository and tools
+        run: |
+          set -euo pipefail
+          test "$(gh repo view --json isPrivate -q .isPrivate)" = true
+          sudo apt-get update
+          sudo apt-get install -y e2fsprogs zstd
+      - name: Test offline filesystem overlay
+        run: python3 -m unittest discover -s tools/oneui -p test_build_ci_prepared.py -v
+      - name: Fetch and verify pinned original image and prepared APKs
+        run: |
+          set -euo pipefail
+          mkdir inputs prepared out
+          gh release download oneui-inputs-2c8bd3d -D inputs
+          (cd inputs && sha256sum -c SHA256SUMS)
+          cat inputs/system-oneui9.img.zst.part-* | zstd -d -c > system-oneui9.img
+          gh release download oneui-inputs-prepared-d2e1ef7e-947641ce -D prepared
+          (cd prepared && sha256sum -c SHA256SUMS)
+          cmp prepared/ci_prepared_fixes.json tools/oneui/ci_prepared_fixes.json
+          python3 tools/oneui/verify_ci_image.py system-oneui9.img --receipt out/base-receipt.json
+      - name: Apply two prepared fixes and verify image
+        run: |
+          set -euo pipefail
+          python3 tools/oneui/build_ci_prepared.py system-oneui9.img --assets prepared --fixes tools/oneui/ci_prepared_fixes.json --out out
+          cp tools/oneui/ci_checkpoint.json out/base-checkpoint.json
+          cp tools/oneui/ci_prepared_fixes.json out/
+          cp docs/oneui9/CI-PREPARED-IMAGE.md out/README.md
+      - name: Package and check compressed image roundtrip
+        run: |
+          set -euo pipefail
+          zstd -T2 -3 -c system-oneui9.img | split -b 1900M -d -a 2 - out/system-oneui9.img.zst.part-
+          expected=$(python3 -c 'import json; print(json.load(open("out/build-receipt.json"))["sha256"])')
+          actual=$(cat out/system-oneui9.img.zst.part-* | zstd -d -c | sha256sum | cut -d ' ' -f 1)
+          test "$expected" = "$actual"
+          git archive --format=tar.gz -o out/oneui-source.tar.gz HEAD
+          (cd out && sha256sum * > SHA256SUMS)
+          cat out/SHA256SUMS
+      - name: Publish experimental private system image
+        run: |
+          set -euo pipefail
+          gh release create "oneui-prepared-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" out/* \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "One UI 9 prepared fixes experimental image ${GITHUB_SHA:0:8}" --notes-file out/README.md
