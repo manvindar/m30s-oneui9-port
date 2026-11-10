@@ -351,3 +351,22 @@ The artifact is not released or deployed. The accessor hold needs independent
 scope review, and a separately pinned operator must observe warm expansion
 within a bound, retain failed dumps before assertions and keep the six measured
 500 ms API pairs unchanged. No image or persistent-fix promotion is justified.
+
+`tools/oneui/patch_systemui_stock_transparency.py` reproduces that frozen APK
+from the two pinned inputs. Four actual-APK host tests pass without skips:
+reproduction and preservation, wrong capture, wrong reference and already
+restored input rejection. The original private builder/artifact/receipt stay
+unchanged. Android 16 KiB native alignment passes; ordinary APK verification
+reports the expected digest mismatch.
+
+The private `capture_stock_v4c_trial.py` is prepared for independent review,
+not execution. It uses a new receipt/stage and the comparison APK. Its warm
+panel observation is identity checked and bounded to ten seconds, saves raw
+dumps before deciding readiness, and checks capture logs from the exact trial
+process before measurement. A helper warning or missing normal-identity PASS
+stops the attempt. Warm observation stays outside the unchanged six open/close
+API pairs with 500 ms pauses. Five scene tests and eight cleanup tests pass;
+red/green evidence includes slow/never expansion, process drift, foreign PASS,
+first helper failure, retained failure logs, log-collection failure and refusal
+to detach after an unmount error other than `EBUSY`. Prior reviewed ownership
+and independent awake restoration remain. This is host evidence only.
