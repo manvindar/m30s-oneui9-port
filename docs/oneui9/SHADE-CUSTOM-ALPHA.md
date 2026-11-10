@@ -19,7 +19,7 @@ are retained in private `capture-stock-v4c-custom-alpha-trace.json`.
 | `0x7e0607d2`, `color/open_theme_qp_bg_color` | Exact candidate resource table contains default `#ff0f0f0f` (alpha 255). |
 | `0x7e060927`, `color/sec_panel_background_color_tablet` | Exact table contains default `#66252525` (alpha 102). |
 | `0x7e0500b2`, `bool/theme_designer_quick_panel_turned_on` | Default is false. The interactor can also ignore custom color for minimal battery use or night mode (`uiMode & 0x20`) when this boolean is false. |
-| `SecBlurCustomColorInteractor$special$$inlined$map$1$2.emit` | Maps configuration into `(uiMode, orientation, assetsSeq)`; configuration changes trigger resource evaluation. |
+| `SecBlurCustomColorInteractor$special$$inlined$map$1$2.emit` | Maps configuration into `(uiMode, themeSeq, assetsSeq)`; configuration changes trigger resource evaluation. |
 | `SecBlurCustomColorInteractor$hasCustomColorApplied$1.invokeSuspend` | With `needToIgnore=false`, custom is true if the background differs from literal `ff0f0f0f`, or if it equals that literal **and equals** the overlay resource. The default `ff0f0f0f` / `66252525` pair is already non-custom. |
 | `SecPanelBackgroundCommonInteractor$maxAlpha$1.invokeSuspend` | Massive/tablet and reduced-transparency branches use 0.95. Otherwise custom color uses `(getColor(backgroundColorId) >>> 24 & 255) / 255`; non-custom uses 0.3. |
 | `SecCapturedBlurContainerViewModel$shouldBeGone$1.invokeSuspend` | Returns `blurReduced OR (!bouncerShowing AND !fullScreenBlurShowing AND maxAlpha == 1.0)`. |
@@ -202,3 +202,15 @@ bouncer appearance, gestures and persistence remain unaccepted. Release v4f
 is consumed; no phone operation or new APK is released. Frozen outcome pins,
 precise filter/application/cache evidence and frame-window limits:
 [SHADE-V4F-OUTCOME.md](SHADE-V4F-OUTCOME.md).
+
+
+## Guarded normal tint source follow-up
+
+A separate host source now routes normal tint through a guarded model flow
+while keeping shared capture-entry alpha 0.95 exact. It passes the actual tint
+view resource Context, preserves partial alpha/RGB and uses stock guard flows.
+Eleven new host tests pass; no donor DEX/APK or phone operation was produced.
+The configuration tuple label above is corrected to themeSeq from exact source;
+classifier behavior and prior immutable receipts are unchanged. Source pins,
+footprint, donor tests and coroutine/runtime limits:
+[SHADE-NORMAL-TINT-SOURCE.md](SHADE-NORMAL-TINT-SOURCE.md).
