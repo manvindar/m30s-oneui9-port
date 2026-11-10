@@ -119,9 +119,45 @@ Ten actual-donor host tests execute the selected smali control flow with
 resource inputs, including the shell themed pair, default classification,
 all 255 partial alphas, reduced/tablet branches, night/minimal-battery guards
 and unchanged bouncer/full-screen/accessibility visibility logic. The two source
-classes also assemble into a small syntax-only DEX. This is not Android runtime
-verification; no APK has been built, bound, restarted or released. The source
-proposal, assembled syntax artifact and receipts remain private for root QA.
+classes also assemble into a small syntax-only DEX. Root accepted source commit
+`3798982` for host APK assembly and a separately reviewed comparison packet.
+This is not Android runtime verification.
+
+## Assembled comparison candidate: v4e, held for review
+
+The reviewed alpha method is now assembled onto stock-accessor/capture-v4 APK
+`1b282ced…8049`. Candidate `SystemUI.capture-v4-stock-alpha095.apk` has SHA-256
+`d2e1ef7e693d25a177bd97294af70a7fcc6de4fc5af641d139b28de727a9e1c4`.
+Only `classes2.dex` changes. All 16,612 classes in that DEX were compared from
+their actual disassembly: only the reviewed alpha class changes, and its other
+methods stay exact. The remaining four DEX files, classifier, capture helper,
+stock filter, resources and unrelated ZIP members retain their contents.
+
+The DEX grows by 16 bytes. Replacing its final stored ZIP entry preserves every
+member offset, including the changed DEX. Signing-block bytes remain exact;
+the two CRC/size fields and end-directory pointer are updated. All five DEX
+integrity checks and 16 KiB alignment pass. Ordinary APK signature verification
+fails with the expected digest mismatch. No signing or enforcement policy is
+changed. Regeneration with the frozen assembly source produces identical DEX
+bytes. The APK, comparison manifest and build logs remain private.
+
+The new v4e operator inherits the bounded own-controller and scene-interval
+observer. It retains the owned rollback and complete cleanup block, adds fresh
+host/phone disk, device/boot/process-view and pre-stage baseline checks, and
+brackets screenshots with complete raw scene dumps under the same process and
+panel phase. A separate read-only postflight checks original global/process
+APK, metadata/label, protected state, root namespace, full raw mount inventory,
+settings and screen-awake restoration against this trial's fresh receipt.
+Early preflight failure leaves a host failure receipt and prevents blind retry.
+
+These artifacts are HOST ONLY, NOT LIVE RELEASED. The 0.95 scalar is a controlled
+comparison candidate; common-surface and bouncer appearance remain unknown.
+Admission requires a fresh normal-process helper PASS in each warm scene
+interval, followed by separate review of actual stock filtering/background and
+compact/full translucency and legibility. Six measured API pairs at 500 ms do
+not establish gestures or persistence. Shell/process resource configurations
+remain different. No phone call, bind, restart, retry, probe, theme/resource/
+setting mutation, image, native or framework work followed this assembly.
 
 ## Scene and cache evidence
 

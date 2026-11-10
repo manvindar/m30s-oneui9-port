@@ -510,5 +510,11 @@ one-method custom-alpha source proposal are documented in
 equal before/after; only shell-context resource resolution was queried. Actual
 donor tests corrected the earlier false-default-custom inference, so the
 classifier stays unchanged. Only fully opaque custom alpha is proposed to use
-the donor's existing 0.95 value. Ten donor tests and source syntax assembly pass;
-no new APK, probe, bind, restart, retry or live packet is authorized by this work.
+the donor's existing 0.95 value. Ten donor tests and source syntax assembly pass.
+Root subsequently authorized host-only APK assembly and a new frozen packet:
+candidate `d2e1ef7e…a9e1c4` changes only the reviewed alpha method in
+`classes2.dex`, with all member offsets and signing bytes retained. The v4e
+operator adds fresh gates and raw visual-scene evidence to the v4d observer and
+inherits exact owned rollback. Both await independent review and a separate
+live release. No phone operation or runtime acceptance follows from assembly.
+Detailed build, scene/cache and appearance limits remain in the linked trace.

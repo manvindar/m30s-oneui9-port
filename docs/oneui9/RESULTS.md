@@ -442,7 +442,12 @@ Executing the actual donor classifier corrected the earlier static claim:
 the default color pair is already non-custom. The host-only proposal preserves
 that classifier and changes one maxAlpha branch only: opaque custom 1.0 becomes
 existing donor 0.95, with themed RGB, partial alpha and stock guard branches
-retained. Ten donor tests and source syntax assembly pass. Common panel
-appearance scope and all runtime acceptance remain for review; no APK or live
-retry has been created. Exact limits and receipts:
+retained. Ten donor tests and source syntax assembly pass. Root then authorized
+host-only assembly: APK `d2e1ef7e…a9e1c4` changes only the reviewed alpha method
+in `classes2.dex`; all 16,612 classes compare, other DEX/resources remain exact,
+member offsets/signing bytes are retained, and integrity/alignment pass with
+expected ordinary signature failure. A new v4e operator/postflight packet is
+prepared for independent review, with fresh gates, interval capture and raw
+scene evidence. Common panel appearance and all runtime acceptance remain
+unverified; no phone operation or live retry occurred. Exact limits and receipts:
 [SHADE-CUSTOM-ALPHA.md](SHADE-CUSTOM-ALPHA.md).
