@@ -378,3 +378,7 @@ Private immutable proof: `scope-owner-trial-20261110/app-trial-receipt.json`,
 `fw-oneui9/work/wallpaper-object-native-20261109/`; screenshots/XML are under
 `work/wallpaper-deps-20261109/` with the `scope-*-20261110` names. The assessment
 pins the source captures and receipts by SHA-256.
+
+The owner subsequently reports the applied result working. A separate, pinned
+[app-only capability candidate](WALLPAPER-APP-GATE.md) is host tested and ready
+for root review; it has not been installed or included in an image.
