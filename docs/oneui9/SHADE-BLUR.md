@@ -263,3 +263,44 @@ identified native call sequence; it does not directly trace errno inside the
 failing Bitmap JNI invocation. No app, library, framework, policy, global
 property or kernel was changed by this diagnostic. The app-only capture trial
 continues separately.
+
+
+## First v4 live attempt: scene check stopped; original view restored
+
+The exact reviewed v4 APK/operator ran once after fresh device, active-APK,
+process identity, preoptimization and disk checks. A fresh normal SystemUI
+process loaded the candidate view with UID 10168 and its original platform-app
+domain. The attempt stopped at the settled-Home check before either API panel
+sequence. There are no capture-helper log lines, so neither buffer delivery nor
+its runtime identity/permission/exclusion checks have been exercised.
+
+The scene check queried `dumpsys window windows`, which on this build omits focus
+declarations. Full window and activity dumps after rollback contain the actual
+focused/resumed Home fields and keyguard false. Startup logs also continue
+beyond the fixed two-second wait. This is an operator observation/readiness
+failure; it does not establish an APK capture failure or success.
+
+The regular unmount returned `EBUSY` while the process held the APK mapping.
+Independent screen-awake cleanup still restored 0. A separate cleanup freshly
+verified the exact owned mount ID, source, inode/hash and PID 1 namespace, then
+used lazy unmount only on that bind and restarted only the guarded SystemUI
+process. The original APK hash/inode/mode/owner/label, fresh process view,
+protected hashes/core PIDs, complete global mount inventory and awake value
+all match the original state. The failed receipt remains unchanged.
+
+Private immutable evidence is `capture-v4-trial-receipt.json`,
+`capture-v4-first-failure-runtime.log`, `capture-v4-rollback-receipt.json`,
+`capture-v4-trial-summary.json` and the retained window/activity observations
+under the shade work directory. No matched frame comparison, translucency,
+phone reboot, image promotion or permanent fix is claimed.
+
+A separately pinned v4b operator corrects the observation source, requires
+focused and resumed Samsung Home with keyguard false, and waits for observed
+SystemUI readiness and a collapsed panel with a bounded identity-checked loop.
+Its cleanup permits an `EBUSY` fallback only after repeating every owned-mount
+check; source drift refuses detach and cannot skip awake restoration. Six host
+cleanup tests and three recorded-dump scene tests pass after failing regression
+cases. `operator-v4b-red/`, `operator-v4b-green/` and
+`capture-v4b-operator-plan.json` retain producer/test pins. The APK stays exactly
+v4 `03a8c079…9384a2`; the operator has a new stage and receipt. A further live
+attempt requires review/release of this concrete operator; no blind retry ran.

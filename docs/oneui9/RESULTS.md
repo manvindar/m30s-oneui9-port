@@ -372,3 +372,17 @@ large-bitmap seal mask `0x16`; creation/full writes succeed and the reduced mask
 JNI sealing incompatibility, without a protection change or direct JNI errno
 trace. Original app/framework/native hashes, core PIDs and awake setting remain.
 Evidence and trial limits: [SHADE-BLUR.md](SHADE-BLUR.md).
+
+
+### First capture-only APK trial stopped; rollback verified
+
+The released v4 candidate loaded in the normal SystemUI process. A faulty
+settled-Home observation stopped the attempt before capture-helper execution or
+matched API panel scenes. Ordinary unmount was busy; fresh ownership checks
+preceded a detach of only that bind and a SystemUI restart. Original APK bytes
+and metadata, process view, protected hashes/core PIDs, full mount inventory and
+screen-awake value 0 are verified restored in a separate linked receipt.
+
+The corrected operator passes nine relevant host checks and awaits review before
+any further bind. The capture APK remains unchanged; capture, translucency,
+smoothness and persistence are unverified. Details: [SHADE-BLUR.md](SHADE-BLUR.md).
