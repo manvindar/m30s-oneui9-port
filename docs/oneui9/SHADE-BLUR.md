@@ -481,8 +481,10 @@ The exact donor resource/method path and trial-PID log references are in
 `capture-stock-v4c-custom-alpha-trace.json` SHA-256
 `df7f39974cefd4647b35f0fb76c76a860a3c7d88c5760caed6315df797fb8a9a`
 pins the eight unchanged decoded method files, resource table and log extracts.
-The donor defaults already support custom=true with alpha 255; which runtime
-overlay supplied the effective color is unverified. No resource/theme/setting,
+The corrected donor execution tests show the default pair is already non-custom;
+the earlier static equality interpretation was wrong. A later bounded read-only
+lookup resolves opaque themed RGB in shell context, with process equivalence
+unverified; see the linked trace for exact receipts. No resource/theme/setting,
 forced visibility, static scene or native change is proposed by this trace.
 
 A separately prepared private v4d operator `9cc1dbbf…216b7` uses the observer
@@ -501,3 +503,12 @@ unchanged. V4d uses the unchanged stock-accessor APK `1b282ced…8049`; it is
 HOST ONLY, NOT RELEASED and still faces the known custom-opacity entry barrier.
 Its packet pins and test receipt are private `capture-stock-v4d-operator-plan.json`.
 Preparing it does not authorize a new phone comparison or establish a fix.
+
+The subsequent root-authorized read-only resource assessment and minimal
+one-method custom-alpha source proposal are documented in
+[SHADE-CUSTOM-ALPHA.md](SHADE-CUSTOM-ALPHA.md). Original SystemUI state remained
+equal before/after; only shell-context resource resolution was queried. Actual
+donor tests corrected the earlier false-default-custom inference, so the
+classifier stays unchanged. Only fully opaque custom alpha is proposed to use
+the donor's existing 0.95 value. Ten donor tests and source syntax assembly pass;
+no new APK, probe, bind, restart, retry or live packet is authorized by this work.

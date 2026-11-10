@@ -431,3 +431,18 @@ unverified. The prepared v4d operator is host-only/unreleased and uses the same
 APK, so it does not remove that entry barrier. No phone call, retry, theme or
 setting change followed v4c restoration. Trace and limits:
 [SHADE-CUSTOM-ALPHA.md](SHADE-CUSTOM-ALPHA.md).
+
+One subsequently authorized read-only resource assessment on original SystemUI
+resolved both requested colors to the lock-theme's `#ffe9dfcd` and the designer
+boolean to false in shell context. The process dump uses a different uiMode
+type, so process-equivalent RGB remains unverified. Before/after protected,
+original APK, identity, settings, screen-awake and complete mount state match.
+
+Executing the actual donor classifier corrected the earlier static claim:
+the default color pair is already non-custom. The host-only proposal preserves
+that classifier and changes one maxAlpha branch only: opaque custom 1.0 becomes
+existing donor 0.95, with themed RGB, partial alpha and stock guard branches
+retained. Ten donor tests and source syntax assembly pass. Common panel
+appearance scope and all runtime acceptance remain for review; no APK or live
+retry has been created. Exact limits and receipts:
+[SHADE-CUSTOM-ALPHA.md](SHADE-CUSTOM-ALPHA.md).
