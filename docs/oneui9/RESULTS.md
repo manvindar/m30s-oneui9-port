@@ -302,3 +302,20 @@ The hardened helper requires process starttime and UID in addition to the
 existing command-line/namespace guards, and cleans up after the helper-only
 probe. Its app-mode trial and actual wallpaper save remain pending. No phone
 UI input, app mount, restart or global fallback flash occurred in this validation.
+
+### Owner frame wallpaper Apply succeeds in a reversible app-only trial
+
+The owner reopened the same pink dog/frame preset, already targeting both Home
+and Lock (`which=7`). The fresh reviewed DressRoom-only availability trial
+passes: actual SDK support is false, save enters `SAVING` with no object wait,
+Done dismisses to Wallpaper and style, and the shared Home+Lock identifier
+changes to 24 (previously Home 22 / Lock 21). Both settings thumbnails and actual
+Home render the selected wallpaper.
+
+The temporary library view is restored with the same guarded identity; task
+mounts are absent, original APK/JNI/library hashes and global mount inventory
+match, core PIDs 5432/6091/6182 remain, and screen-awake is restored to 0. The
+saved wallpaper remains visible after rollback. No global candidate flash, APK
+modification, reset or reboot occurred. Future edits still need a persistent
+compatibility fix; normal-restart persistence and physical keyguard acceptance
+are untested. Evidence and limits: [WALLPAPER-OBJECT-WAIT.md](WALLPAPER-OBJECT-WAIT.md).
