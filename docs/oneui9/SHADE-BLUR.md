@@ -303,4 +303,51 @@ cleanup tests and three recorded-dump scene tests pass after failing regression
 cases. `operator-v4b-red/`, `operator-v4b-green/` and
 `capture-v4b-operator-plan.json` retain producer/test pins. The APK stays exactly
 v4 `03a8c079…9384a2`; the operator has a new stage and receipt. A further live
-attempt requires review/release of this concrete operator; no blind retry ran.
+attempt required review/release of this concrete operator; its released outcome
+is recorded below.
+
+## Released v4b attempt: expansion check stopped; rollback verified
+
+The exact released v4b operator `0f050b0e…21eb4` ran once with unchanged
+capture-v4 APK `03a8c079…9384a2`. Fresh normal SystemUI identity, candidate
+view and settled unlocked Samsung Home passed. The first compact-panel check
+failed after its fixed 500 ms pause, before screenshots or measured scenes.
+Retained trial-process logs show expansion beginning at 21:58:58.890 and
+reaching fraction 1.0 at 21:58:59.883. The observation rejected an unfinished
+transition; neither capture success nor a capture failure was established.
+
+The same process logs report `blurReduced=true`, `shouldBeGone=true` and
+captured-container fraction 0.0. The donor view model uses reduced transparency
+to hide that container, and its binder calls the generator only with positive
+view alpha and no cached background. This supports a reason why the forced
+opaque mode does not exercise the provider. There are no `M30sSceneCapture`
+or fatal-exception lines in the retained first-failure log. Actual producer
+execution, translucent appearance and matched smoothness remain unverified.
+
+Automatic rollback handled ordinary unmount `EBUSY` by freshly checking the
+owned mount ID/source/inode/hash and root namespace before detaching only that
+bind. A fresh SystemUI process sees the original APK. Original target bytes,
+inode/mode/owner/label, protected hashes/core PIDs, complete raw global mount
+inventory and screen-awake value 0 match the before state. Both trial releases
+are consumed; no automatic repeat or phone reboot occurred.
+
+Immutable private evidence under `fw-oneui9/work/oneui-shade-20261110/`:
+
+- `capture-v4b-trial-receipt.json`: SHA-256
+  `766094b3a85128f503929e82ff2ba4db4aaf7a89e5cc3a3dc7c54fcdd6c535e7`.
+- `capture-v4b-first-failure-runtime.log`: SHA-256
+  `fd36248c4ef89b1ff9c39a1165a50c5afe837721852b3ca422fda3a55d0e169d`.
+- `capture-v4b-trial-summary.json`, `capture-v4b-trial-panel-trace.json` and
+  `capture-v4b-blur-path-trace.json` retain restoration and trial-PID extracts.
+
+A host-only comparison APK `1b282cede7c6f6c3f267522b592a438e0b7097e352258c65cc29be0dd97f8049`
+restores the exact original `SettingsHelper.isReduceTransparencyEnabled()`
+accessor to the capture-v4 APK. Only `classes4.dex` changes; capture helpers in
+`classes2.dex`, other members/offsets and signing-block bytes stay exact.
+This honors the stock accessibility setting and also affects other SystemUI
+blur surfaces that use the accessor. Ordinary APK signature validation fails;
+retaining signing bytes is not a valid signature and enforcement stays intact.
+The artifact is not released or deployed. The accessor hold needs independent
+scope review, and a separately pinned operator must observe warm expansion
+within a bound, retain failed dumps before assertions and keep the six measured
+500 ms API pairs unchanged. No image or persistent-fix promotion is justified.

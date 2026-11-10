@@ -383,6 +383,21 @@ preceded a detach of only that bind and a SystemUI restart. Original APK bytes
 and metadata, process view, protected hashes/core PIDs, full mount inventory and
 screen-awake value 0 are verified restored in a separate linked receipt.
 
-The corrected operator passes nine relevant host checks and awaits review before
-any further bind. The capture APK remains unchanged; capture, translucency,
+The corrected operator passed nine relevant host checks; its separately released
+attempt and restoration are recorded below. The capture APK remains unchanged; capture, translucency,
 smoothness and persistence are unverified. Details: [SHADE-BLUR.md](SHADE-BLUR.md).
+
+### Second capture-only attempt stopped at expansion observation
+
+The released v4b operator verified normal SystemUI and settled unlocked Home,
+then rejected the first compact panel after 500 ms. Trial-process logs show
+that expansion completed about one second after it began. The forced opaque
+setting also hid the captured-blur container; no helper execution or matched
+metrics were obtained. This establishes neither a transport pass nor a failure.
+
+Automatic guarded rollback restored original APK bytes/metadata and process
+view, protected hashes/core PIDs, complete mount inventory and screen-awake
+value 0. Both exact releases are consumed. A host-only comparison restoring
+the stock transparency accessor is submitted for review; no further bind,
+translucency, smoothness, persistence or image promotion is claimed. Evidence:
+[SHADE-BLUR.md](SHADE-BLUR.md).
