@@ -1,20 +1,33 @@
 package m30s;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 public final class TestCaptureFlight {
  static void require(boolean b,String msg){if(!b)throw new AssertionError(msg);}
+ static void finish(CaptureFlight flight,int event){
+  if(event==0)flight.callerFinished();else if(event==1)flight.producerFinished();else flight.callbackFinished();
+ }
  public static void main(String[] args)throws Exception {
-  AtomicBoolean gate=new AtomicBoolean(true);CaptureFlight f=new CaptureFlight(gate);
-  f.callerFinished();require(gate.get(),"producer still running but gate opened");
-  f.producerFinished();require(!gate.get(),"completed flight did not release gate");
-  require(gate.compareAndSet(false,true),"new flight did not acquire gate");
-  f.callerFinished();f.producerFinished();require(gate.get(),"old completion released a new flight");
-  AtomicBoolean reverse=new AtomicBoolean(true);CaptureFlight g=new CaptureFlight(reverse);
-  g.producerFinished();require(reverse.get(),"caller still active but gate opened");g.callerFinished();require(!reverse.get(),"reverse completion did not release");
-  for(int i=0;i<100;i++){
-   AtomicBoolean racing=new AtomicBoolean(true);CaptureFlight r=new CaptureFlight(racing);
-   Thread a=new Thread(r::callerFinished),b=new Thread(r::producerFinished);a.start();b.start();a.join();b.join();
-   require(!racing.get(),"concurrent completion leaked gate");racing.set(true);r.callerFinished();r.producerFinished();require(racing.get(),"late completion corrupted next flight");
+  int[][] orders={{0,1,2},{0,2,1},{1,0,2},{1,2,0},{2,0,1},{2,1,0}};
+  for(int[] order:orders){
+   AtomicBoolean gate=new AtomicBoolean(true);AtomicInteger cleaned=new AtomicInteger();
+   CaptureFlight flight=new CaptureFlight(gate,cleaned::incrementAndGet);
+   for(int i=0;i<3;i++){
+    finish(flight,order[i]);require(gate.get()==(i<2),"gate must wait for caller, dispatch AND callback");
+    require(cleaned.get()==(i<2?0:1),"listener lease retired at wrong boundary");
+   }
+   require(gate.compareAndSet(false,true),"new flight could not acquire gate");
+   for(int event:order)finish(flight,event);
+   require(gate.get() && cleaned.get()==1,"late old completion corrupted new flight or retired lease twice");
   }
-  System.out.println("CAPTURE_FLIGHT_PASS ordering/late-completion/100 concurrent cases");
+  for(int i=0;i<100;i++){
+   AtomicBoolean gate=new AtomicBoolean(true);AtomicInteger cleaned=new AtomicInteger();
+   CaptureFlight flight=new CaptureFlight(gate,cleaned::incrementAndGet);
+   Thread caller=new Thread(flight::callerFinished),dispatch=new Thread(flight::producerFinished),callback=new Thread(flight::callbackFinished);
+   caller.start();dispatch.start();callback.start();caller.join();dispatch.join();callback.join();
+   require(!gate.get() && cleaned.get()==1,"concurrent completion leaked gate/lease");
+   gate.set(true);flight.callerFinished();flight.producerFinished();flight.callbackFinished();
+   require(gate.get() && cleaned.get()==1,"old completion corrupted next flight");
+  }
+  System.out.println("CAPTURE_FLIGHT_PASS six terminal orderings, late events, 100 concurrent three-event cases");
  }
 }

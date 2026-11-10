@@ -355,3 +355,20 @@ The candidate has not been bound or run in SystemUI. Its forced opaque accessor
 remains for the first transport comparison. Normal app loading, buffer delivery,
 translucent populated panels, frame timing and persistence remain unverified.
 The frozen producer/receipt and live trial gates are in [SHADE-BLUR.md](SHADE-BLUR.md).
+
+
+### Capture callback lifetime corrected; native sealing control measured
+
+Version 3 failed a new dispatch-return-before-callback regression and is held
+from phone use. Version 4 waits for caller, dispatch and callback completion;
+missing callbacks retain one listener and keep capture closed until restart.
+Late-result cleanup, five boundary cases, six event orders, 100 concurrent runs
+and prior host checks pass. Its frozen APK still changes only capture transport
+in one DEX; it has not been bound or accepted on the phone.
+
+A separate generated-byte native probe reproduces `EINVAL` for the exact
+large-bitmap seal mask `0x16`; creation/full writes succeed and the reduced mask
+`0x6` diagnostic control succeeds. This adds evidence for the identified Bitmap
+JNI sealing incompatibility, without a protection change or direct JNI errno
+trace. Original app/framework/native hashes, core PIDs and awake setting remain.
+Evidence and trial limits: [SHADE-BLUR.md](SHADE-BLUR.md).

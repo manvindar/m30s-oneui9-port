@@ -25,6 +25,8 @@ public final class SceneCapture {
  private static final String TAG="M30sSceneCapture";
  private static final long TIMEOUT_MS=500;
  private static final AtomicBoolean IN_FLIGHT=new AtomicBoolean();
+ // A missing callback retains at most one listener and closes the gate until restart.
+ private static volatile Object PENDING_LISTENER;
  private static final ExecutorService DISPATCH=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"M30sCapture");t.setDaemon(true);return t;});
 
  private SceneCapture(){}
@@ -79,7 +81,7 @@ public final class SceneCapture {
   CaptureTicket<Owned> ticket=new CaptureTicket<>();Owned owned=null;Bitmap hardware=null,software=null;
   long start=SystemClock.elapsedRealtimeNanos();Object listener=null;
   if(!IN_FLIGHT.compareAndSet(false,true))return null;
-  CaptureFlight flight=new CaptureFlight(IN_FLIGHT);boolean dispatched=false;
+  CaptureFlight flight=new CaptureFlight(IN_FLIGHT,()->PENDING_LISTENER=null);boolean dispatched=false;
   try{
    int uid=Process.myUid();String label=domain();
    if(uid!=10168 || context.getApplicationInfo().uid!=uid || !"com.android.systemui".equals(context.getPackageName()) || !label.startsWith("u:r:platform_app:"))
@@ -102,8 +104,12 @@ public final class SceneCapture {
    builder.getMethod("setProtectedContentPolicy",int.class).invoke(b,0); // Pinned framework: REDACT.
    builder.getMethod("setIncludeSystemOverlays",boolean.class).invoke(b,false);
    Object args=builder.getMethod("build").invoke(b);
-   ObjIntConsumer<Object> callback=(result,status)->ticket.complete(result==null?null:new Owned(result),status);
+   ObjIntConsumer<Object> callback=(result,status)->{
+    try{ticket.complete(result==null?null:new Owned(result),status);}
+    finally{flight.callbackFinished();}
+   };
    listener=listenerClass.getConstructor(ObjIntConsumer.class).newInstance(callback);
+   PENDING_LISTENER=listener;
    Class<?> wmg=Class.forName("android.view.WindowManagerGlobal");
    Object service=wmg.getMethod("getWindowManagerService").invoke(null);
    final Method call=Class.forName("android.view.IWindowManager").getMethod("captureDisplay",int.class,argsClass,listenerClass);
@@ -127,7 +133,7 @@ public final class SceneCapture {
   }catch(InterruptedException e){Thread.currentThread().interrupt();Log.w(TAG,"capture interrupted");return null;}
    catch(Throwable e){Log.w(TAG,"capture rejected "+e);return null;}
   finally{
-   if(!dispatched)flight.producerFinished();
+   if(!dispatched)flight.notDispatched();
    try{ticket.cancel();}
    finally{
     try{if(software!=null)software.recycle();}
