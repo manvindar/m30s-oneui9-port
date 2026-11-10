@@ -319,3 +319,25 @@ saved wallpaper remains visible after rollback. No global candidate flash, APK
 modification, reset or reboot occurred. Future edits still need a persistent
 compatibility fix; normal-restart persistence and physical keyguard acceptance
 are untested. Evidence and limits: [WALLPAPER-OBJECT-WAIT.md](WALLPAPER-OBJECT-WAIT.md).
+
+
+### Drawer screenshot transport failure isolated; translucent repair pending
+
+The existing populated panel and forced reduced-transparency APK remain installed.
+The baseline records 159 / 491 janky frames (32.38%), including wake/scene changes.
+An awake-only injected-gesture run reproduces repeated Window Manager bitmap
+parcel exceptions and ends on Home; it cannot establish successful drawer
+acceptance or a matched performance improvement.
+
+Generated native-filter processing passes. Normal bitmap parcels at 64 × 64 and
+216 × 468 reproduce `Could not copy bitmap to parcel blob`; the same bitmaps
+converted with `asShared()` roundtrip successfully. Shared-memory creation also
+works. A separate local hardware-buffer display capture and Samsung filter pass
+in a root diagnostic process. All protected hashes and core process IDs are
+retained, and temporary screen-awake state is restored.
+
+These identify an actual failing transport path and a potential app-only capture
+alternative. The normal SystemUI context, layer exclusion, caching, smooth
+translucent rendering and persistence are unverified. The original-accessor trial
+has not run, and no APK, image, native library, framework, kernel or policy change
+was applied. Reproducible probes and limits: [SHADE-BLUR.md](SHADE-BLUR.md).

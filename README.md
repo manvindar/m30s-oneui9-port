@@ -12,7 +12,7 @@ The phone uses Samsung One UI Home, SystemUI, Settings and Camera with the M30s 
 | One UI Home | Samsung launcher 18.0.07.61. The existing analog widget and sparse layout remain; a stock Samsung home arrangement is pending. `TouchWizHome_2017.apk` is a historical filename. |
 | Samsung Camera photos | Rear preview restored by matching the vendor's resolutions and migrating only two incompatible saved resolution values. |
 | Samsung Camera video | Encoder repair is installed and hash-verified after reboot; the pre-reboot preview trial passed. Final preview/lens checks remain open; saved recording/playback remain owner tests. |
-| Notification / quick panel | Matched fresh-process trials retain the populated full grid and use Samsung's dark reduced-transparency fallback. |
+| Notification / quick panel | The populated grid and reduced-transparency fallback remain installed. Screenshot bitmap transport failures are reproduced; a smooth translucent drawer fix is pending. See [blur diagnosis](docs/oneui9/SHADE-BLUR.md). |
 | Wallpaper and style / Weather | Home/Settings entry points, clock editor, colour palette and saving the existing Samsung preset pass after restoring ClockPack and Galaxy Themes system preloads. Themes starts; its Privacy Notice remains an owner choice. The previously stalled dog/frame apply passes in a reversible DressRoom-only trial; a persistent fix for future edits and restart checks remain pending. |
 | Basic apps | Galaxy Store, Clock, Messages, Calculator, Calendar, Samsung Browser, Notes and Google are installed. Home shortcut/widget placement and restart checks are in progress. |
 | Fingerprint | Provider registered; physical enrollment and unlock remain unverified. |
