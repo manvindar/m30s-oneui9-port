@@ -1,109 +1,86 @@
 # Normal-panel tint source proposal
 
-The host source now separates normal quick-panel tint from the reviewed shared
-capture-entry alpha. It emits four changed donor source files and one Java
-helper source. No donor DEX, APK, live operator or phone operation was produced.
-Candidate assembly remains held for independent source review.
+The latest host source gives normal tint collection an explicit attachment owner.
+It supersedes the unbounded application-scope owner in proposal `468d9fe`.
+The old `normal-tint-source-v3-20261110` packet remains immutable. Revised output
+is `fw-oneui9/work/oneui-shade-20261110/normal-tint-lifetime-v4-20261110/`.
+No donor DEX, APK, live operator or phone operation is produced. Assembly and
+publication acceptance require root review; cross-producer coherence remains open.
 
-## Exact source and behavior
+## Tint behavior retained
 
-`tools/oneui/patch_systemui_normal_panel_tint.py` requires 37 exact donor ABI
-and source pins and a new output directory. Private output is
-`fw-oneui9/work/oneui-shade-20261110/normal-tint-source-v3-20261110/`.
-
-| Artifact | SHA-256 |
-| --- | --- |
-| Source receipt | `de2e3aff21dc6c7ca291a60e444fc3a57b41c223ceddc53c333744c25015f271` |
-| Source producer | `78119d3da916d80ea9a34d36277cb0a1afa85e7787f75fcf4ac04d3ebfba7f19` |
-| `NormalPanelTint.java` | `78aa2fd7d35b50c32db89978a4b4f3084bbc58bdd4fe31a471be03a03d95b0b7` |
-
-The producer changes three method bodies and one interface signature:
-
-- The tint model constructor receives a separate ReadonlyStateFlow instead of
-  aliasing common.maxAlpha. Its other fields/methods stay exact.
-- The model factory interface accepts the tint view's Context.
-- The tint binder constructor passes that actual view Context. Its RGB,
-  visibility, fraction, background and other methods stay exact.
-- Generated factory 35 obtains existing app-scoped guard flows and constructs
-  the separate tint flow. Other factory methods/fields stay exact.
-
-The Java helper uses only combine/stateIn overloads present in this optimized
-donor. Four groups of five inputs trigger a final selector. It seeds the result
-with current common alpha and uses the donor Eagerly policy for this new tint
-flow. Keeping guard collection active avoids retaining an unobserved normal
-0.3 tint merely because the consumer detached. The common producer and its
-original sharing policy stay exact, although the new subscriber can keep that
-producer collecting while the app scope is alive. It never writes the common flow, resources, settings or authentication
-state, and never captures or substitutes a bitmap.
-
-The selector returns 0.3 only for reviewed common alpha exactly 0.95, donor
+Normal tint selects donor 0.3 only for reviewed common alpha exactly 0.95,
 custom classification true, reduced/minimal/night disabled, and opaque matching
-resource colors in both the custom interactor Context and actual tint view
-Context. It additionally requires normal display mode, settled AWAKE and
-interactive power, device-unlocked status, current/finished keyguard GONE,
-and a FINISHED transition into GONE at fraction 1. Bouncer, alternate bouncer,
-occlusion, full-screen blur, mirror, dozing and secure camera must be false.
-Tablet/popover and other display modes retain common alpha.
+resource colors/configurations in both custom-interactor and actual view Contexts.
+Normal display, exact AWAKE, interactive, unlocked, current/finished keyguard GONE,
+and FINISHED transition into GONE at fraction 1 are required. Bouncer, alternate
+bouncer, occlusion, full-screen blur, mirror, dozing and secure camera are excluded.
+Tablet/popover, partial alpha, unknown/inconsistent/delayed values and resource
+failures retain the current common value. The configuration tuple is
+`uiMode, themeSeq, assetsSeq`; the older orientation label was incorrect.
 
-Unknown, wrongly typed, inconsistent or delayed guard snapshots return current
-common alpha. Resource/configuration failures do the same. The selector
-rechecks live StateFlows and both resource contexts after color reads. Every
-partial resource alpha and excluded scene uses the unmodified shared value.
-RGB/resource bytes, custom classification, stock accessibility, shared 0.95,
-`shouldBeGone`, secure capture, stock filter/cache and auth code stay outside
-the changed source set. The shared scalar is not lowered globally.
+Common 0.95, classifier, resources/RGB, accessibility, shouldBeGone, secure capture,
+stock filter/cache and authentication source remain outside the changed donor set.
+The shared common/bouncer appearance is still unaccepted at runtime.
 
-## Configuration correction
+## Bounded attachment owner
 
-The exact configuration mapper reads `uiMode`, **themeSeq**, then `assetsSeq`.
-The earlier custom-alpha document incorrectly called the second member
-orientation. Source tests distinguish theme sequence from orientation. This
-label correction does not alter the accepted classifier result: that donor
-classifier only reads the tuple's first member. Old source/outcome receipts
-remain immutable; this source checks the actual tuple against both contexts.
+Factory35 now creates an inactive owner. It obtains no application scope and
+retains no actual tint-view Context. The model stores that owner and exposes its
+stable read-only output, initialized with the exact common value.
 
-`WakefulnessModel.isAwake()` also accepts STARTING_TO_WAKE. The new gate checks
-the exact AWAKE enum instead. Transition admission uses the live TransitionStep
-StateFlow, not a delayed mapped transition boolean.
+One new hook in `SecPanelBackgroundBinder$1$1.invokeSuspend` calls `Owner.begin`
+using the existing CREATED attachment CoroutineScope and current view Context,
+before the donor alpha consumer launches. An owned child Job collects eagerly
+only for that attachment. Retirement clears the Context, resets fallback, cancels
+the child and rejects callbacks from old attachment leases. Rebind first retires
+any old lease and resets the current fallback. A cancelled parent does not start
+collection. Cancellation during resource reads is rechecked before publication.
+Collector faults retire tint work without cancelling the donor parent Job.
 
-## Host verification and limits
+The factory interface and binder constructor are unchanged from donor. Exactly
+three donor bodies change: model constructor, factory35.create, and the attachment
+lambda invokeSuspend. One model field `tintOwner` is added. Two helper Java files
+produce additional nested/anonymous classes; host class inventory is recorded
+in the packet. Donor DEX/reference/member/signing footprint remains unmeasured.
+See [SHADE-NORMAL-TINT-LIFETIME.md](SHADE-NORMAL-TINT-LIFETIME.md) for lifecycle
+source anchors, tests, and the explicit new hook justification.
 
-All 11 new tests pass with zero skips. They verify all 37 donor pins, 20 input
-field/getter descriptors, original fields/unrelated methods, bounded factory
-registers, new-directory/repatch rejection and available optimized flow ABIs.
-The production Java source compiles on the host against test-only boundary
-declarations; eleven compiled app/Kotlin field references match their owning
-donor declarations. No DEX or APK assembly occurs in these tests.
+## What the tests establish
 
-The same production selector/callback runs through 1,056,872 assertions:
-all boolean guard combinations and 256 alphas, typed/unknown/stale states,
-transition and wake/display exclusions, resource/context/theme changes,
-resource failures and guard changes during reads. Included are 4,096 numeric
-inputs executed from the exact reviewed donor alpha instructions. Deterministic
-flow tests cover guard entry/exit and partial-alpha restoration. Mutations
-that keep normal tint opaque, force low alpha everywhere or stop guard
-collection all fail. The Eagerly command source is pinned and its START-only
-policy is verified statically.
+The production selector still runs its donor alpha/truth-table/guard/resource
+checks against typed host boundaries. Its actual create/begin wiring additionally
+runs 100 attachment retire/rebind cycles, asserting one active subscription per
+guard, zero subscriptions after retirement, fresh fallback, old callback isolation,
+and no low-tint publication after retirement during resource access. This is a
+deterministic flow boundary, not the Android coroutine scheduler.
 
-The Android resource/value types and coroutine collection are JVM test
-boundaries. This is not execution of the donor's coroutine scheduler. Android
-flow activation, dependency initialization, coalescing, subscription/replay,
-same-frame fallback and actual appearance remain unverified. Continuous guard
-collection reduces a stopped-flow replay risk; the deterministic host model
-does not prove bouncer appearance after Android reattachment. The extra
-subscribers may keep common/guard producers active and add initialization or
-collection cost, which has not been profiled.
+The separate production `TintLifetime.java` runs unchanged against pinned real
+Kotlin/JVM coroutine Jobs. It exercises 250 recreate/retire cycles, child and
+parent cancellation, idempotence, cleared contexts, stale leases, already cancelled
+parents and tint-fault isolation. Missing cancellation, retained Context and fault
+propagation mutations must fail. Source generation checks original donor pins,
+constructor call descriptors, lifecycle API availability and unrelated methods.
+Neither suite assembles donor DEX/APK or invokes a device.
 
-The Java helper produces new class/method references and the donor constructors
-and factory prototypes change. No claim of unchanged DEX encoding, member
-offsets, signing-block layout or runtime linkage follows from these source
-tests. Exact donor compilation, actual class/method/member comparison,
-integrity/alignment/signature checks and a separately frozen operator would
-require later authorization. No assembly or new live release is inferred here.
+## Remaining admission limits
 
-The v4f outcome remains capture/filter return/background application evidence;
-pixel identity, cache reuse, actual translucent/legible appearance, common/
-bouncer appearance, gestures and persistence remain held. The separate
-unchanged-APK performance profiling design is in
-[SHADE-V4F-FOLLOWUP.md](SHADE-V4F-FOLLOWUP.md); no blanket performance tuning
-is bundled with this source proposal.
+Attachment lease identity protects owner replacement. It does **not** establish
+a shared generation among the 20 independent guard producers. Sequential
+StateFlow reads cannot prove an atomic snapshot or detect a change and return
+between reads. The selector does not yet verify TransitionStep ownerName/from.
+Actual coroutine dispatcher ordering/coalescing, lifecycle cancellation timing,
+initialization cost, same-frame fallback and Android reattachment remain unproved.
+Eager collection alone does not resolve these conditions. Assembly stays held
+pending source QA and a reviewed solution or sufficient donor evidence.
+
+A recreated binder on an old still-attached view relies on the donor retiring
+its old lifecycle; no singleton/reuse guarantee is asserted. The new owner adds
+no application-wide registry and does not dispose unrelated donor listeners.
+The old donor log provider/view listener lifetime is not rewritten here.
+
+V4f established normal-process capture, stock filter return and background
+application. Pixel identity, cache reuse, translucent/legible appearance,
+gestures and persistence remain unaccepted. The separate bounded unchanged-APK
+profiling design remains in [SHADE-V4F-FOLLOWUP.md](SHADE-V4F-FOLLOWUP.md);
+no performance change or profiling operation accompanies this source proposal.

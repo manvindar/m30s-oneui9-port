@@ -22,6 +22,7 @@ import com.android.systemui.util.SecQsUiDisplayModeInteractor.UiDisplayMode;
 /** Host-only source proposal. Its donor ABI wiring must be reviewed before assembly.
  * This tint flow has no capture, setting/theme/resource mutation or auth behavior.
  * Shared common alpha and capture visibility remain outside this class.
+ * Owner lease protects attachment replacement, not cross-producer atomicity.
  */
 public final class NormalPanelTint {
  private static final int BACKGROUND_COLOR=0x7e0607d2;
@@ -31,36 +32,62 @@ public final class NormalPanelTint {
  /** Exact slots and donor owner/field descriptors are pinned by the source producer.
   * Four groups of five use only combine/stateIn overloads present in the donor.
   */
- public static ReadonlyStateFlow<Float> create(Flow<?>[] supplied,CoroutineScope scope,
-                                              Context customContext,Context tintContext){
-  if(supplied==null || supplied.length!=20 || scope==null)throw new IllegalArgumentException("Invalid pinned tint wiring");
-  final Flow<?>[] flows=supplied.clone();
-  for(int i=0;i<20;i++)if(flows[i]==null || (i!=4 && !(flows[i] instanceof StateFlow)))
-   throw new IllegalArgumentException("Missing pinned tint flow "+i);
-  final Float initial=common(flows);
-  Flow<?>[] groups=new Flow<?>[4];
-  for(int i=0;i<4;i++){
-   int base=i*5;
-   groups[i]=FlowKt.combine(flows[base],flows[base+1],flows[base+2],flows[base+3],flows[base+4],
-    new Function6<Object,Object,Object,Object,Object,Object,Object>(){
-     public Object invoke(Object a,Object b,Object c,Object d,Object e,Object continuation){return new Object[]{a,b,c,d,e};}
-    });
+ public static Owner create(Flow<?>[] supplied,Context customContext){return new Owner(supplied,customContext);}
+ public static final class Owner {
+  private final Flow<?>[] flows;
+  private final Context customContext;
+  private final kotlinx.coroutines.flow.StateFlowImpl<Float> output;
+  private final ReadonlyStateFlow<Float> readOnly;
+  private final TintLifetime<Context> lifetime;
+  private Owner(Flow<?>[] supplied,Context customContext){
+   if(supplied==null || supplied.length!=20)throw new IllegalArgumentException("Invalid pinned tint wiring");
+   flows=supplied.clone();
+   for(int i=0;i<20;i++)if(flows[i]==null || (i!=4 && !(flows[i] instanceof StateFlow)))
+    throw new IllegalArgumentException("Missing pinned tint flow "+i);
+   this.customContext=customContext;
+   output=new kotlinx.coroutines.flow.StateFlowImpl<Float>(common(flows));
+   readOnly=new ReadonlyStateFlow<Float>(output,null);
+   lifetime=new TintLifetime<Context>(new Runnable(){public void run(){output.setValue(common(flows));}});
   }
-  Flow<?> selected=FlowKt.combine(groups[0],groups[1],groups[2],groups[3],
-   new Function5<Object,Object,Object,Object,Object,Object>(){
-    public Object invoke(Object a,Object b,Object c,Object d,Object continuation){
-     Object[] combined=new Object[20];Object[] batch=new Object[]{a,b,c,d};
-     for(int i=0;i<4;i++){
-      if(!(batch[i] instanceof Object[]) || ((Object[])batch[i]).length!=5)return common(flows);
-      System.arraycopy(batch[i],0,combined,i*5,5);
+  public ReadonlyStateFlow<Float> getOutput(){return readOnly;}
+  /** Called from the donor CREATED attachment scope before its alpha consumer. */
+  public void begin(CoroutineScope scope,Context viewContext){
+   final TintLifetime.Lease<Context> lease=lifetime.begin(viewContext,scope);
+   if(!lease.job.isActive())return;
+   Flow<?>[] groups=new Flow<?>[4];
+   for(int i=0;i<4;i++){
+    int base=i*5;
+    groups[i]=FlowKt.combine(flows[base],flows[base+1],flows[base+2],flows[base+3],flows[base+4],
+     new Function6<Object,Object,Object,Object,Object,Object,Object>(){
+      public Object invoke(Object a,Object b,Object c,Object d,Object e,Object continuation){return new Object[]{a,b,c,d,e};}
+     });
+   }
+   Flow<?> selected=FlowKt.combine(groups[0],groups[1],groups[2],groups[3],
+    new Function5<Object,Object,Object,Object,Object,Object>(){
+     public Object invoke(Object a,Object b,Object c,Object d,Object continuation){
+      final Object[] combined=new Object[20];Object[] batch=new Object[]{a,b,c,d};
+      for(int i=0;i<4;i++){
+       if(!(batch[i] instanceof Object[]) || ((Object[])batch[i]).length!=5)return common(flows);
+       System.arraycopy(batch[i],0,combined,i*5,5);
+      }
+      lifetime.apply(lease,new kotlin.jvm.functions.Function1<Context,kotlin.Unit>(){
+       public kotlin.Unit invoke(Context context){
+        final Float selected=evaluate(combined,flows,customContext,context);
+        // Resource getters can trigger reentrant lifecycle retirement.
+        lifetime.apply(lease,new kotlin.jvm.functions.Function1<Context,kotlin.Unit>(){
+         public kotlin.Unit invoke(Context stillOwned){output.setValue(selected);return kotlin.Unit.INSTANCE;}
+        });
+        return kotlin.Unit.INSTANCE;
+       }
+      });
+      return output.getValue();
      }
-     return evaluate(combined,flows,customContext,tintContext);
-    }
-   });
-  // Keep guards collecting across tint detach; never replay a stopped normal
-  // tint into keyguard/bouncer merely because this consumer was unsubscribed.
-  return FlowKt.stateIn(selected,scope,
-   SharingStarted.Companion.Eagerly,initial);
+    });
+   try{
+    // Eager only while this cancellable attachment lease is active.
+    FlowKt.stateIn(selected,lease.scope,SharingStarted.Companion.Eagerly,common(flows));
+   }catch(RuntimeException failedStart){lifetime.retire();throw failedStart;}
+  }
  }
 
  private static Float common(Flow<?>[] flows){

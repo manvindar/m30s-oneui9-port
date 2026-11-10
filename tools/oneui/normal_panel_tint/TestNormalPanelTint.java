@@ -21,7 +21,9 @@ public final class TestNormalPanelTint {
   F(){for(int i=0;i<20;i++){live[i]=new MutableStateFlow<Object>(values[i]);flows[i]=live[i];}}
   void set(int index,Object value){values[index]=value;live[index].setValue(value);}
   Float choose(){return NormalPanelTint.evaluate(values.clone(),flows,custom,tint);}
-  ReadonlyStateFlow<Float> create(){return NormalPanelTint.create(flows,new kotlinx.coroutines.CoroutineScope(){},custom,tint);}
+  kotlinx.coroutines.JobImpl parent=new kotlinx.coroutines.JobImpl(null);
+  kotlinx.coroutines.CoroutineScope scope=kotlinx.coroutines.CoroutineScopeKt.CoroutineScope(parent);
+  ReadonlyStateFlow<Float> create(){NormalPanelTint.Owner owner=NormalPanelTint.create(flows,custom);same(owner.getOutput().getValue(),.95f,"startup fallback before attachment");owner.begin(scope,tint);return owner.getOutput();}
  }
  public static void main(String[] args) throws Exception {
   F f=new F();same(f.choose(),.3f,"opaque themed normal tint");
@@ -83,7 +85,37 @@ public final class TestNormalPanelTint {
   f.custom.color=0xffe9dfcd;f.tint.color=f.custom.color;f.set(0,.95f);same(result.getValue(),.3f,"opaque restore");
   f.set(19,new TransitionStep(KeyguardState.LOCKSCREEN,TransitionState.STARTED,0f));same(result.getValue(),.95f,"transition starts");f.set(19,new TransitionStep(KeyguardState.GONE,TransitionState.FINISHED,1f));same(result.getValue(),.3f,"transition ends");
   check(f.live[0].getValue().equals(.95f),"shared alpha never changed");
-  Flow<?>[] external=f.flows.clone();ReadonlyStateFlow<Float> owned=NormalPanelTint.create(external,new kotlinx.coroutines.CoroutineScope(){},f.custom,f.tint);external[0]=null;f.set(5,true);same(owned.getValue(),.95f,"create owns array snapshot");
+  Flow<?>[] external=f.flows.clone();NormalPanelTint.Owner arrayOwner=NormalPanelTint.create(external,f.custom);arrayOwner.begin(f.scope,f.tint);ReadonlyStateFlow<Float> owned=arrayOwner.getOutput();external[0]=null;f.set(5,true);same(owned.getValue(),.95f,"create owns array snapshot");
+  // Production owner wiring with cancellable test-only flow collection.
+  F cycle=new F();NormalPanelTint.Owner managed=NormalPanelTint.create(cycle.flows,cycle.custom);
+  same(managed.getOutput().getValue(),.95f,"new model stays fallback until attached");
+  for(int turn=0;turn<100;turn++){
+   kotlinx.coroutines.JobImpl attached=new kotlinx.coroutines.JobImpl(null);
+   managed.begin(kotlinx.coroutines.CoroutineScopeKt.CoroutineScope(attached),cycle.tint);
+   same(managed.getOutput().getValue(),.3f,"fresh attachment eligible");
+   for(int i=0;i<20;i++)check(cycle.live[i].observerCount()==1,"one subscription per guard after rebind");
+   cycle.set(5,true);same(managed.getOutput().getValue(),.95f,"active bouncer guard");cycle.set(5,false);
+   attached.cancel(null);same(managed.getOutput().getValue(),.95f,"detach resets common");
+   for(int i=0;i<20;i++)check(cycle.live[i].observerCount()==0,"retired guard unsubscribed");
+   cycle.set(5,true);cycle.set(5,false);same(managed.getOutput().getValue(),.95f,"retired model no updates");
+  }
+  kotlinx.coroutines.JobImpl oldParent=new kotlinx.coroutines.JobImpl(null),newParent=new kotlinx.coroutines.JobImpl(null);
+  managed.begin(kotlinx.coroutines.CoroutineScopeKt.CoroutineScope(oldParent),cycle.tint);
+  managed.begin(kotlinx.coroutines.CoroutineScopeKt.CoroutineScope(newParent),cycle.tint);
+  for(int i=0;i<20;i++)check(cycle.live[i].observerCount()==1,"replacement cancels old collector");
+  oldParent.cancel(null);same(managed.getOutput().getValue(),.3f,"old callback does not retire replacement");
+  newParent.cancel(null);same(managed.getOutput().getValue(),.95f,"replacement retirement restores fallback");
+  cycle.set(0,.5f);same(managed.getOutput().getValue(),.95f,"detached output frozen");
+  kotlinx.coroutines.JobImpl deadParent=new kotlinx.coroutines.JobImpl(null);deadParent.cancel(null);
+  managed.begin(kotlinx.coroutines.CoroutineScopeKt.CoroutineScope(deadParent),cycle.tint);
+  same(managed.getOutput().getValue(),.5f,"cancelled rebind fresh common fallback");
+  for(int i=0;i<20;i++)check(cycle.live[i].observerCount()==0,"cancelled rebind no subscriptions");
+  F during=new F();NormalPanelTint.Owner interrupted=NormalPanelTint.create(during.flows,during.custom);
+  final kotlinx.coroutines.JobImpl duringParent=new kotlinx.coroutines.JobImpl(null);
+  during.tint.onRead=new Runnable(){public void run(){duringParent.cancel(null);}};
+  interrupted.begin(kotlinx.coroutines.CoroutineScopeKt.CoroutineScope(duringParent),during.tint);
+  same(interrupted.getOutput().getValue(),.95f,"retirement during resource read must not publish stale low tint");
+  for(int i=0;i<20;i++)check(during.live[i].observerCount()==0,"interrupted collection unsubscribed");
   check(args.length==1,"actual donor fixture required");
   int donorCases=0;
   for(String line:java.nio.file.Files.readAllLines(java.nio.file.Paths.get(args[0]))){

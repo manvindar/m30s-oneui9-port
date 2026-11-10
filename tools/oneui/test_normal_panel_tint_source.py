@@ -25,13 +25,27 @@ class TintSourceTests(unittest.TestCase):
         cls.sources=patch.load_donor()
         cls.changed,cls.bindings=patch.patch_sources(cls.sources)
 
+    def test_no_application_lifetime_collectors_and_attachment_hook_exists(self):
+        provider=self.changed[patch.BASE+patch.PROVIDER+'.smali']
+        self.assertNotIn('applicationScopeProvider',provider,'Tint collectors must not live in application scope')
+        hook=self.changed[patch.ATTACH_PATH]
+        self.assertIn('Lm30s/NormalPanelTint$Owner;->begin',hook)
+        self.assertIn('Lkotlinx/coroutines/CoroutineScope;',hook)
+
+    def test_factory_constructor_descriptor_matches_emitted_model(self):
+        model=self.changed[patch.BASE+patch.MODEL+'.smali']
+        provider=self.changed[patch.BASE+patch.PROVIDER+'.smali']
+        declared=re.search(r'\.method public constructor (<init>\([^\n]+)',model).group(1)
+        called=re.search(re.escape('L'+patch.MODEL+';->')+r'(<init>\([^\n]+)',provider).group(1)
+        self.assertEqual(called,declared,'New owner must match the actual model constructor ABI')
+
     def test_guarded_tint_source_exists_for_review(self):
         self.assertTrue((BOUNDARY/'NormalPanelTint.java').is_file(),
                         'Missing normal-only tint source; shared alpha cannot be lowered globally')
 
-    def test_exact_pinned_donor_set_and_only_four_source_files_change(self):
-        self.assertEqual(len(self.sources),37)
-        self.assertEqual(set(self.changed),{patch.BASE+name+'.smali' for name in [patch.MODEL,patch.FACTORY,patch.BINDER,patch.PROVIDER]})
+    def test_exact_pinned_donor_set_and_three_source_files_change(self):
+        self.assertEqual(len(self.sources),50)
+        self.assertEqual(set(self.changed),{patch.BASE+name+'.smali' for name in [patch.MODEL,patch.PROVIDER]}|{patch.ATTACH_PATH})
         for path,data in self.sources.items():
             self.assertEqual(hashlib.sha256(data.encode()).hexdigest(),patch.PINS[path])
 
@@ -45,7 +59,7 @@ class TintSourceTests(unittest.TestCase):
         for path,new in self.changed.items():
             old=self.sources[path]
             fields=lambda s:re.findall(r'^\.field .*$',s,re.M)
-            self.assertEqual(fields(old),fields(new),path)
+            self.assertEqual(fields(old),[f for f in fields(new) if ' tintOwner:' not in f],path)
             methods=lambda s:re.findall(r'(\.method [^\n]+\n.*?\.end method)',s,re.S)
             old_methods,new_methods=methods(old),methods(new)
             self.assertEqual(len(old_methods),len(new_methods),path)
@@ -53,16 +67,16 @@ class TintSourceTests(unittest.TestCase):
             for a,b in zip(old_methods,new_methods):
                 if a!=b:
                     affected+=1
-                    self.assertTrue('<init>' in a or ' create(' in a,path)
-            # The abstract interface declaration has no extra methods/fields.
+                    self.assertTrue('<init>' in a or ' create(' in a or ' invokeSuspend(' in a,path)
+            # Only three method bodies change; the model adds one explicit owner field.
             self.assertEqual(affected,1,path)
 
     def test_tint_view_context_and_model_assignment_are_separate_from_common(self):
-        binder=self.changed[patch.BASE+patch.BINDER+'.smali']
-        self.assertIn('invoke-virtual {p2}, Landroid/view/View;->getContext()',binder)
-        self.assertIn('invoke-interface {p3, v0}',binder)
+        binder=self.sources[patch.BASE+patch.BINDER+'.smali']
+        self.assertNotIn(patch.BASE+patch.BINDER+'.smali',self.changed)
+        self.assertNotIn(patch.BASE+patch.FACTORY+'.smali',self.changed)
         model=self.changed[patch.BASE+patch.MODEL+'.smali']
-        self.assertIn('move-object v0, p3',model)
+        self.assertIn('Lm30s/NormalPanelTint$Owner;->getOutput()',model)
         self.assertNotIn('CommonInteractor;->maxAlpha:',model)
         self.assertIn('CommonInteractor;->updateBackgroundColor:',model)
         self.assertIn('CommonInteractor;->configurationForBackgroundChanged:',model)
@@ -100,13 +114,26 @@ class TintSourceTests(unittest.TestCase):
         eager=self.sources['SystemUI.decoded/smali_classes5/kotlinx/coroutines/flow/StartedEagerly.smali']
         self.assertIn('SharingCommand;->START:',eager)
 
+    def test_new_lifecycle_calls_exist_in_pinned_donor(self):
+        owners={n:patch.find_owner(self.sources,n) for n in ['kotlinx/coroutines/Job','kotlinx/coroutines/JobImpl','kotlinx/coroutines/JobSupport','kotlinx/coroutines/CoroutineScopeKt','kotlinx/coroutines/flow/StateFlowImpl','kotlinx/coroutines/flow/ReadonlyStateFlow','kotlin/coroutines/CoroutineContext']}
+        for owner,method in [
+          ('kotlinx/coroutines/Job','invokeOnCompletion(ZZLkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/DisposableHandle;'),
+          ('kotlinx/coroutines/JobImpl','<init>(Lkotlinx/coroutines/Job;)V'),
+          ('kotlinx/coroutines/JobSupport','childCancelled(Ljava/lang/Throwable;)Z'),
+          ('kotlinx/coroutines/CoroutineScopeKt','CoroutineScope(Lkotlin/coroutines/CoroutineContext;)Lkotlinx/coroutines/internal/ContextScope;'),
+          ('kotlinx/coroutines/flow/StateFlowImpl','<init>(Ljava/lang/Object;)V'),
+          ('kotlinx/coroutines/flow/StateFlowImpl','setValue(Ljava/lang/Object;)V'),
+          ('kotlinx/coroutines/flow/ReadonlyStateFlow','<init>(Lkotlinx/coroutines/flow/StateFlow;Lkotlinx/coroutines/Job;)V'),
+          ('kotlin/coroutines/CoroutineContext','get(Lkotlin/coroutines/CoroutineContext$Key;)Lkotlin/coroutines/CoroutineContext$Element;'),
+          ('kotlin/coroutines/CoroutineContext','plus(Lkotlin/coroutines/CoroutineContext;)Lkotlin/coroutines/CoroutineContext;')]:
+            self.assertRegex(owners[owner],r'(?m)^\.method public [^\n]*'+re.escape(method)+r'$')
+
     def test_factory_low_register_calls_and_slots_are_bounded(self):
         text=self.changed[patch.BASE+patch.PROVIDER+'.smali']
-        self.assertIn('.locals 16',text)
+        self.assertIn('.locals 14',text)
         self.assertIn('move-object/from16 v0, p0',text)
-        self.assertIn('move-object/from16 v12, p1',text)
         self.assertEqual(text.count('aput-object v8, v6, v9'),20)
-        self.assertIn('invoke-static/range {v9 .. v12}',text)
+        self.assertIn('invoke-static {v6, v11}',text)
         body=text.split('.method public final create(',1)[1]
         for line in body.splitlines():
             if line.strip().startswith('invoke-') and '/range' not in line:
@@ -142,18 +169,18 @@ class TintSourceTests(unittest.TestCase):
                 lines.append(f'{color:08x},{common},{int(reduced)},{int(custom)},{int(tablet)},{expected}')
             self.assertEqual(len(lines),4096);fixtures.write_text('\n'.join(lines)+'\n')
             classes=work/'classes';classes.mkdir()
-            compile=subprocess.run(['javac','--release','8','-encoding','UTF-8','-d',str(classes)]+[str(p) for p in stubs]+[str(BOUNDARY/'NormalPanelTint.java'),str(BOUNDARY/'TestNormalPanelTint.java')],capture_output=True,text=True)
+            compile=subprocess.run(['javac','--release','8','-encoding','UTF-8','-d',str(classes)]+[str(p) for p in stubs]+[str(BOUNDARY/'NormalPanelTint.java'),str(BOUNDARY/'TintLifetime.java'),str(BOUNDARY/'TestNormalPanelTint.java')],capture_output=True,text=True)
             self.assertEqual(compile.returncode,0,compile.stderr)
             run=subprocess.run(['java','-Xmx192m','-cp',str(classes),'m30s.TestNormalPanelTint',str(fixtures)],capture_output=True,text=True,timeout=60)
             self.assertEqual(run.returncode,0,run.stdout+run.stderr)
             self.assertIn('PASS ',run.stdout);self.assertIn('not Android runtime',run.stdout)
-            dis=subprocess.run(['javap','-classpath',str(classes),'-c','-p','m30s.NormalPanelTint'],capture_output=True,text=True)
+            dis=subprocess.run(['javap','-classpath',str(classes),'-c','-p','m30s.NormalPanelTint$Owner'],capture_output=True,text=True)
             self.assertEqual(dis.returncode,0,dis.stderr)
             self.assertIn('SharingStarted$Companion.Eagerly:',dis.stdout)
             self.assertIn('FlowKt__ZipKt$combine$$inlined$combineUnsafe$FlowKt__ZipKt$3',dis.stdout)
             self.assertIn('FlowKt__ZipKt$combine$$inlined$combineUnsafe$FlowKt__ZipKt$2',dis.stdout)
             # Match actual JVM field references against owning pinned donor files.
-            verbose=subprocess.run(['javap','-classpath',str(classes),'-verbose','-p','m30s.NormalPanelTint'],capture_output=True,text=True)
+            verbose=subprocess.run(['javap','-classpath',str(classes),'-verbose','-p','m30s.NormalPanelTint','m30s.NormalPanelTint$Owner'],capture_output=True,text=True)
             self.assertEqual(verbose.returncode,0,verbose.stderr)
             refs=re.findall(r'Fieldref\s+.*?// ([\w/$]+)\.(\w+):(\S+)',verbose.stdout)
             linked=0
@@ -170,11 +197,12 @@ class TintSourceTests(unittest.TestCase):
               ('force-low-alpha',(BOUNDARY/'NormalPanelTint.java').read_text().replace('if(values==null || values.length!=20','if(values!=null)return Float.valueOf(NORMAL_ALPHA);\n  if(values==null || values.length!=20'),'guards/alpha 0/0')]:
                 mutant=work/name;mutant.mkdir();source=mutant/'NormalPanelTint.java';source.write_text(mutated)
                 target=mutant/'classes';target.mkdir()
-                built=subprocess.run(['javac','--release','8','-d',str(target)]+[str(p) for p in stubs]+[str(source),str(BOUNDARY/'TestNormalPanelTint.java')],capture_output=True,text=True)
+                built=subprocess.run(['javac','--release','8','-d',str(target)]+[str(p) for p in stubs]+[str(source),str(BOUNDARY/'TintLifetime.java'),str(BOUNDARY/'TestNormalPanelTint.java')],capture_output=True,text=True)
                 self.assertEqual(built.returncode,0,built.stderr)
                 rejected=subprocess.run(['java','-cp',str(target),'m30s.TestNormalPanelTint',str(fixtures)],capture_output=True,text=True,timeout=60)
                 self.assertNotEqual(rejected.returncode,0)
                 self.assertIn(expected_failure,rejected.stderr)
-            print(run.stdout.strip()+'; donor JVM field links='+str(linked)+'; 3 behavior/lifecycle mutations rejected')
+            classes_produced=sorted(p.name for p in classes.glob('m30s/*.class') if not p.name.startswith('Test'))
+            print(run.stdout.strip()+'; donor JVM field links='+str(linked)+'; 3 behavior/lifecycle mutations rejected; helper JVM classes='+str(len(classes_produced)))
 
 if __name__=='__main__':unittest.main()
