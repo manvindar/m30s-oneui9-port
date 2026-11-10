@@ -1,0 +1,141 @@
+    com.android.systemui.shade.NotificationPanelViewController:
+    ----------------------------------------------------------------------------
+    NotificationPanelView:
+      gestureExclusionRect=Rect(0, 0 - 1080, 115)
+      isClosing()=false
+      isPanelExpanded()=false
+      isTracking()=false
+      mAllowExpandForSmallExpansion=false
+      mAnimateAfterExpanding=true
+      mAnimateNextPositionUpdate=false
+      mAnimatingOnDown=false
+      mBarState=0
+      mBlockingExpansionForCurrentTouch=false
+      mBouncerShowing=false
+      mCollapsedAndHeadsUpOnDown=false
+      mCollapsedOnDown=false
+      mDisplayLeftInset=0
+      mDisplayRightInset=0
+      mDisplayTopInset=83
+      mDownTime=21710451
+      mDownX=618.31055
+      mDownY=849.50684
+      mExpandLatencyTracking=false
+      mExpandedFraction=0.0
+      mExpandedHeight=0.0
+      mExpansionDragDownAmountPx=0.0
+      mExpanding=false
+      mExpandingFromHeadsUp=false
+      mExpectingSynthesizedDown=false
+      mFixedDuration=-1
+      mGestureWaitForTouchSlop=false
+      mHasLayoutedSinceDown=true
+      mHasVibratedOnOpen=false
+      mHeadsUpAnimatingAway=false
+      mBottomAreaShadeAlpha=0.0
+      mHeadsUpInset=104
+      mHeadsUpPinnedMode=false
+      mHintDistance=196.875
+      mIgnoreXTouchSlop=true
+      mInitialExpandX=618.31055
+      mInitialExpandY=849.50684
+      mInitialOffsetOnTouch=0.0
+      mInitialTouchFromKeyguard=false
+      mInterpolatedDarkAmount=0.0
+      mIsExpandingOrCollapsing=false
+      mIsFlinging=false
+      mIsFullWidth=true
+      mIsLaunchAnimationRunning=false
+      mIsPanelCollapseOnQQS=false
+      mIsSpringBackAnimation=false
+      mIsGestureNavigation=true
+      mLastEventSynthesizedDown=false
+      mLastGesturedOverExpansion=-1.0
+      mLinearDarkAmount=0.0
+      mListenForHeadsUp=false
+      mMinFraction=0.0
+      mNavigationBarBottomHeight=39
+      mMotionAborted=true
+      mOldLayoutDirection=0
+      mOverExpansion=0.0
+      mOverStretchAmount=0.0
+      mPanelAlpha=255
+      mPanelClosedOnDown=false
+      mPanelFlingOvershootAmount=42.0
+      mPanelUpdateWhenAnimatorEnds=false
+      mPulsing=false
+      mShowIconsWhenExpanded=true
+      mSlopMultiplier=2.0
+      mStackScrollerMeasuringPass=0
+      mStatusBarHeaderHeightKeyguard=83
+      mStatusBarMinHeight=83
+      mTouchAboveFalsingThreshold=false
+      mTouchDisabled=false
+      mTouchSlop=21
+      mTouchSlopExceededBeforeDown=false
+      mTouchStartedInEmptyArea=false
+      mTrackingPointer=0
+      mUpdateFlingOnLayout=false
+      mUpdateFlingVelocity=0.0
+      mUpwardsWhenThresholdReached=true
+      mUseExternalTouch=false
+      mViewName=com.android.systemui:id/notification_panel
+      mSplitShadeFullTransitionDistance=1050
+      mSplitShadeScrimTransitionDistance=1575
+  mMinExpandHeight=0.0
+      SystemUI TableSection START: NotificationPanelView
+      version 1
+      Timestamp|X|Y|QSTouchAboveFalsingThreshold|Dozing|Collapsed|CanCollapseOnQQS|ListenForHeadsUp|AllowExpandForSmallExpansion|TouchSlopExceededBeforeDown|LastEventSynthesized
+      12-31 16:51:33.341|809.47266|1477.3535|false|false|false|false|false|false|false|false
+      12-31 16:51:33.341|809.47266|1477.3535|false|false|false|false|false|false|false|false
+      12-31 16:51:34.890|934.4531|753.5303|false|false|true|false|false|false|false|false
+      12-31 16:51:35.810|891.7383|1420.2246|false|false|false|false|false|false|false|false
+      12-31 16:51:35.810|891.7383|1420.2246|false|false|false|false|false|false|false|false
+      12-31 16:52:03.040|224.1211|123.96973|false|false|true|false|false|false|false|false
+      12-31 16:52:16.660|19.77539|2020.0781|false|false|false|false|false|false|false|false
+      12-31 16:52:16.660|19.77539|2020.0781|false|false|false|false|false|false|false|false
+      12-31 16:52:17.169|565.0488|2106.3428|false|false|false|false|false|false|false|false
+      12-31 21:40:58.166|891.4746|1481.3525|false|false|true|false|false|false|false|false
+      12-31 21:41:41.854|863.5254|1808.1299|false|false|true|false|false|false|false|false
+      12-31 21:54:10.588|275.00977|1101.4453|false|false|true|false|false|false|false|false
+      12-31 21:54:11.016|257.8711|894.0674|false|false|false|false|false|false|false|false
+      12-31 21:54:11.717|221.48438|509.01855|false|false|false|false|false|false|false|false
+      12-31 21:54:12.742|484.36523|1217.9883|true|false|false|false|false|false|false|false
+      12-31 21:54:13.458|92.28516|1170.0|true|false|false|false|false|false|false|false
+      12-31 21:54:17.510|158.99414|1414.5117|true|false|false|false|false|false|false|false
+      12-31 21:54:18.919|208.82812|1753.2861|true|false|false|false|false|false|false|false
+      12-31 21:54:19.842|373.0957|1825.2686|false|false|false|false|false|false|false|false
+      12-31 21:54:19.842|373.0957|1825.2686|false|false|false|false|false|false|false|false
+      12-31 21:55:40.851|590.625|74.26758|false|false|true|false|false|false|false|false
+      12-31 21:55:41.851|345.9375|1510.4883|false|false|false|false|false|false|false|false
+      12-31 21:55:41.851|345.9375|1510.4883|false|false|false|false|false|false|false|false
+      12-31 21:55:43.133|866.1621|33.134766|false|false|true|false|false|false|false|false
+      12-31 21:55:44.441|500.18555|632.9883|false|false|false|false|false|false|false|false
+      12-31 21:55:45.475|946.0547|1076.3086|true|false|false|false|false|false|false|false
+      12-31 21:57:43.426|824.2383|1530.4834|false|false|true|false|false|false|false|false
+      12-31 21:57:45.236|674.47266|1951.5234|false|false|false|false|false|false|false|false
+      12-31 21:57:45.236|674.47266|1951.5234|false|false|false|false|false|false|false|false
+      12-31 22:00:26.372|797.34375|1400.8008|false|false|true|false|false|false|false|false
+      12-31 22:00:27.523|765.1758|1368.2373|false|false|false|false|false|false|false|false
+      12-31 22:00:27.523|765.1758|1368.2373|false|false|false|false|false|false|false|false
+      12-31 22:00:28.636|875.12695|1492.7783|true|false|false|false|false|false|false|false
+      12-31 22:00:29.565|641.25|1952.0947|true|false|false|false|false|false|false|false
+      12-31 22:00:30.161|622.79297|1983.5156|false|false|false|false|false|false|false|false
+      12-31 22:00:30.161|622.79297|1983.5156|false|false|false|false|false|false|false|false
+      12-31 22:00:31.442|782.0508|1349.3848|false|false|true|false|false|false|false|false
+      12-31 22:00:32.412|626.2207|1716.7236|false|false|false|false|false|false|false|false
+      12-31 22:00:32.412|626.2207|1716.7236|false|false|false|false|false|false|false|false
+      12-31 22:00:33.267|792.59766|1364.2383|false|false|true|false|false|false|false|false
+      12-31 22:00:34.817|966.6211|265.07812|false|false|false|true|false|false|false|false
+      12-31 22:00:39.713|860.8887|1255.1221|false|false|true|false|false|false|false|false
+      12-31 22:00:40.905|713.75977|1758.4277|false|false|false|false|false|false|false|false
+      12-31 22:00:40.905|713.75977|1758.4277|false|false|false|false|false|false|false|false
+      12-31 16:51:16.314|796.0254|467.31445|false|false|false|true|false|false|false|false
+      12-31 16:51:18.337|783.36914|1946.3818|true|false|false|false|false|false|false|false
+      12-31 16:51:20.314|954.75586|217.66113|false|false|false|true|false|false|false|false
+      12-31 16:51:28.689|376.52344|31.420898|false|false|true|false|false|false|false|false
+      12-31 16:51:30.097|709.27734|495.8789|false|false|false|false|false|false|false|false
+      12-31 16:51:32.545|804.72656|1678.4473|true|false|false|false|false|false|false|false
+      SystemUI TableSection END: NotificationPanelView
+
+    CRITICAL dump took 2ms -- com.android.systemui.shade.NotificationPanelViewController

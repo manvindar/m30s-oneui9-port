@@ -1,0 +1,20 @@
+{
+  "v4c-expanded": {
+    "private_source": "capture-stock-v4c-compact-systemui.txt",
+    "private_source_sha256": "0e7ebc23008640435f4166a3668ea98035cf21f0d3172f7a45dba74ad31e6788",
+    "fixture_sha256": "71b691534a7c38d1890415dab6d1253785957aa70318cfc33549bdbf6e6ad618",
+    "scope": "Only the named controller section; historical observation, no new phone access"
+  },
+  "historical-collapsed": {
+    "private_source": "full-systemui.txt",
+    "private_source_sha256": "f75b0fffdd6d691d4e47e7c7903f16de6b8f13b442eb9f02cff0db754beb60d4",
+    "fixture_sha256": "7522def0492122c8434ebc8039fa8310fdebb7191e06128054fecc3edaf75a2d",
+    "scope": "Only the named controller section; historical observation, no new phone access"
+  },
+  "historical-transition": {
+    "private_source": "api-baseline-full-systemui.txt",
+    "private_source_sha256": "25f738964a1fc13ad08a6574f4e67162025434e56d09557c0189d63ef75344a3",
+    "fixture_sha256": "b977b0dd39246f2ebc3d1c3d2a313c221b7ee8fd36e849b79909707217e3b2fd",
+    "scope": "Only the named controller section; historical observation, no new phone access"
+  }
+}

@@ -401,3 +401,33 @@ value 0. Both exact releases are consumed. A host-only comparison restoring
 the stock transparency accessor is submitted for review; no further bind,
 translucency, smoothness, persistence or image promotion is claimed. Evidence:
 [SHADE-BLUR.md](SHADE-BLUR.md).
+
+### Stock-accessor comparison stopped; observation and opacity gates identified
+
+The independently released exact v4c packet ran once after fresh gates. It
+loaded the comparison APK in normal SystemUI and observed settled Home, then
+stopped at compact readiness before panel screenshots or metrics. Its retained
+dump shows the actual panel fully expanded; the operator also required an
+unrelated notification coordinator's `panelExpanded` flag, which stayed false.
+Host replay of the actual dump reproduces the rejection.
+
+Stock transparency restoration logs `blurReduced=false`, but the active custom
+color produces `maxAlpha=1.0` and hides the captured container. No capture-helper
+or trial-process fatal lines are recorded. This does not establish transport,
+stock-filter, translucent-panel, legibility, smoothness or persistence acceptance.
+
+Owned rollback and independent read-only postchecks verify original APK global
+and process bytes/metadata, protected hashes/core PIDs, complete raw mount
+inventory, transparency settings and screen-awake value 0. The exact release
+is consumed; no automatic retry or reboot occurred. Receipt/log/summary pins
+and the host reproduction are recorded in [SHADE-BLUR.md](SHADE-BLUR.md).
+
+Host follow-up now parses only the bounded notification-panel controller,
+rejects ambiguous/inconsistent state and separates new interval helper lines
+from startup PASS. Twenty parser/evidence tests, seven new scene-integration
+tests and eight inherited cleanup tests pass. The donor's unchanged custom-color
+resource path supports alpha 255 and GONE; the winning runtime overlay remains
+unverified. The prepared v4d operator is host-only/unreleased and uses the same
+APK, so it does not remove that entry barrier. No phone call, retry, theme or
+setting change followed v4c restoration. Trace and limits:
+[SHADE-CUSTOM-ALPHA.md](SHADE-CUSTOM-ALPHA.md).

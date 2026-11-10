@@ -347,7 +347,7 @@ accessor to the capture-v4 APK. Only `classes4.dex` changes; capture helpers in
 This honors the stock accessibility setting and also affects other SystemUI
 blur surfaces that use the accessor. Ordinary APK signature validation fails;
 retaining signing bytes is not a valid signature and enforcement stays intact.
-The artifact is not released or deployed. The accessor hold needs independent
+At that host checkpoint the artifact was not released or deployed. The accessor hold needed independent
 scope review, and a separately pinned operator must observe warm expansion
 within a bound, retain failed dumps before assertions and keep the six measured
 500 ms API pairs unchanged. No image or persistent-fix promotion is justified.
@@ -359,8 +359,8 @@ restored input rejection. The original private builder/artifact/receipt stay
 unchanged. Android 16 KiB native alignment passes; ordinary APK verification
 reports the expected digest mismatch.
 
-The private `capture_stock_v4c_trial.py` is prepared for independent review,
-not execution. It uses a new receipt/stage and the comparison APK. Its warm
+The private `capture_stock_v4c_trial.py` was prepared for independent review
+before its separately released single attempt below. It uses a new receipt/stage and the comparison APK. Its warm
 panel observation is identity checked and bounded to ten seconds, saves raw
 dumps before deciding readiness, and checks capture logs from the exact trial
 process before measurement. A helper warning or missing normal-identity PASS
@@ -370,3 +370,134 @@ red/green evidence includes slow/never expansion, process drift, foreign PASS,
 first helper failure, retained failure logs, log-collection failure and refusal
 to detach after an unmount error other than `EBUSY`. Prior reviewed ownership
 and independent awake restoration remain. This is host evidence only.
+
+## Host review: entry gates and v4c evidence boundaries
+
+Reading the retained v4b trace against the capture-v4 disassembly separates
+panel readiness from generator entry. `shouldBeGone` is true when blur is
+reduced, or when neither bouncer nor full-screen blur is showing and
+`maxAlpha == 1.0`. On the non-tablet path with reduction disabled, a custom
+color supplies its resource alpha divided by 255. Restoring the stock accessor
+alone therefore does not prove that the capture view becomes eligible; the
+resulting setting, custom alpha and view state remain unobserved.
+
+The binder's `requestCaptureBlur` log also runs after the branch that skips
+the generator for zero alpha or an existing background. It does not prove
+helper execution. A normal-process helper PASS establishes transport evidence;
+stock-filter application, legible panels and timing need their own evidence.
+
+Host review found a separate gap in frozen v4c operator `5f3eb86c…70503`:
+`require_capture` always queries logs from process startup. One earlier PASS
+can satisfy compact, full and measured checks without a new capture in those
+intervals. The host-only `review_capture_v4c_entry_gates.py` reproduces this
+with mocked device boundaries and verifies all eight frozen packet pins.
+`capture-stock-v4c-entry-gate-review.json` records the result. Existing scene
+tests return the same PASS for every log query and do not cover this gap.
+
+At this host-review checkpoint the frozen operator/APK/receipts remained unchanged and unreleased. Any corrected
+operator needs separate pins and review. It must retain entry-state evidence,
+distinguish scene and measured intervals (or qualify cached bitmap reuse), and
+preserve the six measured API pairs, 500 ms pauses and reviewed cleanup.
+No phone operation or new acceptance follows from this host review.
+
+## Released stock-accessor v4c attempt: observation stopped; original restored
+
+Root released exact operator `5f3eb86c…70503` and comparison APK
+`1b282ced…8049` for one reversible attempt after independent review, with
+startup-wide PASS explicitly limited to entry evidence. Fresh host/phone disk,
+serial/model/boot, normal SystemUI identity, original global/process APK,
+active package, absent preoptimization, new stage/receipt and mount gates passed.
+The exact packet ran once. Candidate SystemUI PID 23942 loaded the pinned APK
+under UID 10168 / `platform_app` and observed settled unlocked Home. PID values
+in this section are historical evidence and must be freshly recaptured for any
+future released operation.
+
+The ten-second compact readiness observation stopped before compact/full
+screenshots, capture validation or measured scenes. The retained raw dump
+reports `NotificationPanelView` `isPanelExpanded()=true`,
+`mExpandedFraction=1.0`, `mExpandedHeight=727.0` and `mExpanding=false`.
+The required `panelExpanded: true` string comes from a different component:
+`VisualStabilityCoordinator` still reports `panelExpanded: false`, `sleepy:
+true` and `fullyDozed: true`. Host replay using that exact actual dump reproduces
+the released operator's rejection. This is an observation-source mismatch;
+extending the wait alone does not establish the correct condition.
+
+Trial-process logs independently show the stock accessor taking effect:
+`blurReduced=false`, with `hasCustomColorApplied=true`. The common background
+then reaches `maxAlpha=1.0`, and the captured container becomes
+`shouldBeGone=true`; its fraction remains zero and the raw view dump marks it
+GONE. No `M30sSceneCapture` or trial-process fatal-exception lines are present.
+Removing forced reduction did not establish generator execution through the
+custom-color opacity gate. Capture transport, stock-filter application,
+translucency, panel legibility, smoothness and persistence remain unaccepted.
+
+Guarded rollback received ordinary unmount `EBUSY`, freshly verified ownership
+and detached only the owned bind before restoring the original SystemUI view.
+Independent read-only postchecks match original global/process APK SHA-256
+`05845fb9…60da`, inode/mode/owner/security label, protected hashes/core PIDs,
+complete raw global mount inventory, root namespace, both transparency settings
+and screen-awake value 0. Restored PID 24703 is historical. No reboot, image,
+framework/native/kernel/policy/permission/data change or automatic retry occurred.
+
+Immutable private evidence in `fw-oneui9/work/oneui-shade-20261110/`:
+
+- `capture-stock-v4c-trial-receipt.json`: SHA-256
+  `aea7deea611484c9d19ab96c596b7abd56b34369b3ed13b60b9c1d9c3edb863c`.
+- `capture-stock-v4c-first-failure-runtime.log`: SHA-256
+  `794980f448d686f454215176bd29ddb30a7c0e281a103910ee25d8b3cc07a067`.
+- `capture-stock-v4c-compact-systemui.txt`: SHA-256
+  `0e7ebc23008640435f4166a3668ea98035cf21f0d3172f7a45dba74ad31e6788`.
+- `capture-stock-v4c-trial-summary.json`: SHA-256
+  `f1fd7f57f1241e4ab102bba7b78781800e41d1a4ed4642fed2750b2e42d24a24`;
+  includes independent raw restoration checks and all ten output pins.
+- `capture-stock-v4c-live-gate-review.json`: SHA-256
+  `bf6d26bc3d1030a95c36a1c9b849e5d6dfdb73ea25b1d5ad6e3604bf17ee3cc3`;
+  generated by host-only `review_capture_v4c_live_gate.py` with the actual dump
+  and exact-trial-PID log trace.
+
+All three exact releases v4/v4b/v4c are consumed. Any further comparison needs
+a newly pinned packet and independent release; global JNI remains held.
+
+## Host follow-up: own-controller parser and interval evidence
+
+`tools/oneui/shade_scene_observation.py` parses only the bounded
+`NotificationPanelViewController` section. It requires one complete set of
+consistent own fraction/height/expanded fields and animation/tracking flags;
+duplicate sections or fields, missing bounds/fields, foreign-only fields and
+malformed/inconsistent values are rejected. Settled expansion and collapse
+use that controller alone. Fractions between zero and one or active movement
+remain transitioning. The Home check also requires the single focused/resumed
+unlocked launcher and that controller's settled collapse.
+
+Twenty host tests include bounded extracts from the exact v4c expanded dump,
+a retained fully collapsed dump and a retained transitioning dump. Only those
+controller sections are tracked; provenance records the private raw source
+hashes. Tests also prevent startup/foreign/invalid PASS from becoming interval
+capture and retain helper warnings as failures. The red run failed before
+implementation; the completed observer passes all twenty tests.
+
+The exact donor resource/method path and trial-PID log references are in
+[SHADE-CUSTOM-ALPHA.md](SHADE-CUSTOM-ALPHA.md). Private
+`capture-stock-v4c-custom-alpha-trace.json` SHA-256
+`df7f39974cefd4647b35f0fb76c76a860a3c7d88c5760caed6315df797fb8a9a`
+pins the eight unchanged decoded method files, resource table and log extracts.
+The donor defaults already support custom=true with alpha 255; which runtime
+overlay supplied the effective color is unverified. No resource/theme/setting,
+forced visibility, static scene or native change is proposed by this trace.
+
+A separately prepared private v4d operator `9cc1dbbf…216b7` uses the observer
+for all Home, expanded, collapsed and final checks. Before/after raw log
+snapshots distinguish newly observed exact-process helper PASS from retained
+startup PASS. Warm scene admission requires a new normal-process PASS in its
+observation interval. Measured intervals record any new helper lines and leave
+cache reuse unproven when none are present; they do not promote earlier PASS
+to per-frame recapture or timing acceptance. The six measured API pairs and
+500 ms pauses remain unchanged.
+
+Seven host scene-integration tests and eight inherited cleanup tests pass.
+The thirteen identity/ownership/helper functions and full cleanup block remain
+exact, apart from new output filename labels. Frozen v4c source/artifacts stay
+unchanged. V4d uses the unchanged stock-accessor APK `1b282ced…8049`; it is
+HOST ONLY, NOT RELEASED and still faces the known custom-opacity entry barrier.
+Its packet pins and test receipt are private `capture-stock-v4d-operator-plan.json`.
+Preparing it does not authorize a new phone comparison or establish a fix.
