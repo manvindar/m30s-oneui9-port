@@ -457,6 +457,24 @@ maxAlpha 0.95 / shouldBeGone false logs establish entry behavior only.
 Common panel appearance and all capture/visual/gesture/persistence acceptance
 remain unverified. The separately prepared v4f operator retains the exact APK,
 waits for actual startup sleep completion and proposes one wake before stable
-Awake and screenshot boundary checks. It remains host-only, pending exact
-review/release; no additional phone operation occurred. Outcome/source pins
+Awake and screenshot boundary checks. Its host preparation was subsequently
+reviewed and released once; the consumed outcome is recorded below. V4e outcome/source pins
 and limits: [SHADE-STARTUP-RESTORE.md](SHADE-STARTUP-RESTORE.md).
+
+
+### V4f: capture and stock background application established; drawer still held
+
+One independently released startup-gated comparison ran and is consumed.
+Both warm scenes produced new normal-process captures. All eleven captures
+are followed by stock filter return and background application on the main
+thread. The three saved PNGs show detailed Home but mostly flat beige drawers
+with weak white-text contrast. Requested translucency/legibility, gesture
+smoothness and persistence remain unaccepted. Complete original app/process,
+metadata/protected/settings/stay-awake/mount state was independently restored.
+
+Process-wide API frame summaries are 434/190 janky compact and 132/89 full;
+NotificationShade alone is 202/80 and 47/45. Historical original results use
+the same API stimulus but different runtime state and do not prove improvement.
+Capture waits of 21.7–39.3 ms plus later filter/application work support targeted
+main-thread investigation. No new phone operation is released. Frozen outcome
+and measurement limits: [SHADE-V4F-OUTCOME.md](SHADE-V4F-OUTCOME.md).

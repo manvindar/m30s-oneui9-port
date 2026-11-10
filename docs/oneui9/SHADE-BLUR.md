@@ -521,5 +521,19 @@ callback put the phone into Dozing. Exact original state was restored and
 independently checked. The release is consumed; no capture or appearance
 acceptance follows. A separately pinned host-only v4f operator observes actual
 startup sleep completion before proposing one wake, then checks coherent
-Awake/scene evidence. It requires new exact review/release. Outcome pins,
+Awake/scene evidence. This host proposal was subsequently reviewed and released
+once; the consumed v4f outcome is recorded below. V4e outcome pins,
 source/fixture trace and limits: [SHADE-STARTUP-RESTORE.md](SHADE-STARTUP-RESTORE.md).
+
+
+### V4f comparison consumed; real capture/application, appearance held
+
+The independently released exact startup-gated v4f comparison ran once.
+Both warm scenes produced new normal UID 10168 / platform_app capture PASS,
+followed by stock filter return and drawable background application. All eleven
+captures have later main-thread applied-bitmap markers. Compact/full PNGs
+remain predominantly beige; requested translucency and legibility are not
+accepted. Six API pairs establish neither owner gestures nor persistence.
+Exact original state was restored and independently checked. No new live
+operation is released. Immutable pins and tint/cache/frame-window evidence:
+[SHADE-V4F-OUTCOME.md](SHADE-V4F-OUTCOME.md).

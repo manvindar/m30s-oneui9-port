@@ -165,8 +165,8 @@ interval, followed by separate review of actual stock filtering/background and
 compact/full translucency and legibility. Six measured API pairs at 500 ms do
 not establish gestures or persistence. Shell/process resource configurations
 remain different. The separately prepared v4f operator changes host startup
-sequencing only and retains this exact APK. It is held for independent review
-and a new exact release. Sleep evidence, outcome pins and limits are in
+sequencing only and retains this exact APK. It was subsequently independently reviewed, released once and consumed;
+the v4f result is recorded below. Sleep evidence, outcome pins and limits are in
 [SHADE-STARTUP-RESTORE.md](SHADE-STARTUP-RESTORE.md). No additional phone operation
 or theme/resource/sleep-setting change followed v4e cleanup.
 
@@ -185,3 +185,20 @@ bitmap. The donor can reuse an existing background at positive alpha and
 clears it at zero fraction without a mirror. Actual cache state, application
 logs and visual results need separate evidence. Six 500 ms API pairs remain
 stimulus timing, not gesture smoothness or full expansion on each open.
+
+## Consumed v4f result
+
+The exact unchanged 0.95 APK ran once under the reviewed startup observer.
+Both warm scenes produced new normal-process capture PASS, followed by stock
+filter return and background application. All eleven captures have a later
+main-thread applied-bitmap marker. Compact/full PNGs remain mostly beige with
+weak white-text contrast, so requested translucency/legibility are not accepted.
+The original app/protected/settings/mount state was independently restored.
+
+The trial process reports themed RGB 233/223/205 and full-expansion tint alpha
+0.95. This strengthens process-specific color evidence without equating the
+previous shell resource configuration to other process contexts. Shared and
+bouncer appearance, gestures and persistence remain unaccepted. Release v4f
+is consumed; no phone operation or new APK is released. Frozen outcome pins,
+precise filter/application/cache evidence and frame-window limits:
+[SHADE-V4F-OUTCOME.md](SHADE-V4F-OUTCOME.md).

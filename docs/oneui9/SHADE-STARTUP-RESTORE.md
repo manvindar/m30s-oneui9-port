@@ -119,7 +119,15 @@ syntax tree equality. Source references and outcome pins are linked by
 Prior v4e source/outcome artifacts remain frozen. Historical documentation
 digests are checked against commit `1a6b352`; current docs record the outcome.
 
-V4f has not run on the phone. No new wake, bind, restart, retry, image, reboot,
-framework, native, global Java Native Interface (JNI), permission or enforcement
-operation occurred during this host work. A new exact release is required.
-Keyguard and secure scenes remain outside the comparison.
+The host preparation above was subsequently independently reviewed and one
+exact v4f comparison was released and consumed. Actual callback/caller/effect
+and settled power admission passed, followed by the single scene wake and
+coherent Awake/unlocked Home/compact/full boundaries. New warm captures and
+stock background application occurred; flat beige tint still failed requested
+appearance. Original global/process APK, protected/settings state, stay-awake
+0 and complete raw mount inventory were independently restored.
+
+No further wake, bind, restart, retry, image, reboot, framework, native, global
+Java Native Interface (JNI), permission or enforcement operation is released.
+Keyguard and secure scenes remain outside the comparison. Outcome evidence:
+[SHADE-V4F-OUTCOME.md](SHADE-V4F-OUTCOME.md).
