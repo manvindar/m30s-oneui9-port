@@ -342,3 +342,39 @@ The pending acceptance remains the owner's same image/frame/target, actual
 DressRoom support false, no object-wait state, Done dismissal and changed
 wallpaper identifier. No persistent capability change or global fallback flash
 is approved by these helper tests.
+
+## Actual owner preview Apply passes with the scoped fallback
+
+On 2026-11-10 the owner reopened the original pink dog frame preset. The fresh
+preflight identified DressRoom PID 15023, starttime 2051098, UID 1000 and
+exclusive namespace `mnt:[4026534153]`, with the pinned original system APK/JNI
+and separately reviewed helper hashes. The preview already had target `which=7`
+(both Home and Lock); no target, image, frame or colour selector was changed.
+
+The reviewed app-only mirror applied once. After one Done tap, actual DressRoom
+logs at phone time 20:44:03.298 report `isObjectCaptureSupported, isSupported: false`.
+At 20:44:03.302 the save path reports `saveObjectImageAndBounds is false. false`,
+and 20:44:04.251 reports `doSetWallpaper. SAVING`. The bounded post-tap log
+contains no `SAVING_WAITING_OBJECT`. The applying screen dismissed to Wallpaper
+and style, and both thumbnails show the selected dog/frame. The native save
+request retained `targetWhich=3` / `which=7`; the shared Home+Lock wallpaper
+identifier is now 24, replacing the earlier separate Home 22 / Lock 21.
+
+Guarded restore with the same PID/starttime/namespace returned exit 0. The JNI
+file availability is true again in DressRoom; task mirror mounts are absent.
+Original APK/JNI/core-library hashes, core PIDs and global mount inventory
+match exactly before/after. The temporary screen-awake value is restored to
+0. The selected wallpaper remains visibly rendered on actual Home after
+rollback; the existing sparse launcher layout is unchanged.
+
+This proves the ordinary-image fallback completes this previously stalled
+frame save. It does not repair the native object producer, install a persistent
+new-edit fix or establish reboot persistence. Separate physical keyguard and
+fingerprint behavior remain owner tests. The original signed APK and shared
+libraries remain unchanged; the global fallback image was not flashed.
+
+Private immutable proof: `scope-owner-trial-20261110/app-trial-receipt.json`,
+`apply-dressroom.log`, `original-preview.log`, `trial-assessment.json`, under
+`fw-oneui9/work/wallpaper-object-native-20261109/`; screenshots/XML are under
+`work/wallpaper-deps-20261109/` with the `scope-*-20261110` names. The assessment
+pins the source captures and receipts by SHA-256.
