@@ -136,3 +136,68 @@ and expanded panels, no SystemUI crash, matched frame measurements and complete
 rollback. A native-filter pass or unsupported-window-blur flag alone is not
 acceptance. No whole-phone restart, system image promotion or persistent blur
 claim follows from this probe.
+
+
+## Frozen capture-transport candidate (host only)
+
+`tools/oneui/patch_systemui_capture.py` builds a pinned APK that changes only
+`WindowManagerScreenShotProvider.getScreenShot()` and adds `m30s` capture helper
+classes in `classes2.dex`. It uses the existing Window Manager hardware-buffer
+listener API, then copies the buffer to a software bitmap locally. The existing
+Samsung filter, forced reduced-transparency accessor and fingerprint nullguard
+are retained. This first candidate tests transport; restored translucency still
+requires the separate original-accessor comparison.
+
+The helper requires the observed SystemUI UID 10168, package and platform-app
+security domain, existing capture permissions, display 0, and a valid
+NotificationShade surface. It excludes all current SystemUI view-root surfaces,
+redacts secure/protected layers and omits system overlays. It checks display
+size, rotation and surface identity again before returning the bitmap.
+Window Manager dispatch runs on one worker, with a 500 ms callback wait budget;
+late/error/cancelled buffers are closed. A pending dispatch keeps the single
+flight gate closed, preventing queued retries. Nested cleanup releases software
+and hardware bitmaps, then the result's primary and gainmap buffers. A stuck
+remote call can disable further capture until process restart. The wait/copy/filter
+still runs in the stock synchronous provider path, so this candidate makes no
+smoothness claim.
+
+Frozen private artifact `SystemUI.capture-v3.apk` has SHA-256
+`4db81d11bac7e7364540979eb65cf4f694b2e2b42451e28eb0e7cebf01a05e08`.
+The linked `capture-v3-receipt.json`, `capture-v3-validation.json`,
+`capture-v3-host-review.json` and `capture-v3-source/` pin the producer and
+verification under the shade work directory. Comparison of all 16,599 original
+classes in the changed DEX finds only the intended provider behavior change;
+13 classes have normalized assembler-encoding differences. All unrelated ZIP
+members, their offsets and the original signing block bytes are preserved.
+DEX integrity and 16 KiB native alignment checks pass. The ordinary APK
+signature is **invalid**, independently confirmed by `apksigner`; preserving
+signing-block bytes does not repair it. No installer, permissions or signature
+enforcement change is authorized to make it load.
+
+Four real-provider/ZIP tests, seven callback ownership cases and 100 concurrent
+flight-completion cases pass. The pure helpers compile with all warnings treated
+as errors; the Android helper compiles against SDK 36. Tests use the pinned
+decoded provider via `ONEUI_CAPTURE_PROVIDER`; they reject absent fixtures and
+wrong/already-patched inputs.
+
+A separate native probe observes working ashmem read-only protection and denial
+of a new writable mapping after protection. A direct memfd future-write seal
+fails with `EINVAL`. This does not prove the failed bitmap parcel uses that
+memfd path: the observed root-process libcutils backend is ashmem. No native,
+kernel, framework, policy or global property patch follows from this result.
+
+`api-panel-baseline-receipt.json` records six matched status-bar API open/close
+pairs separately for compact and expanded panels, with 500 ms pauses and metric
+reset per scene. Both populated panels reach expanded fraction 1.0; protected
+hashes/core PIDs and original screen-awake value 0 are retained. These scenes
+provide a comparator for a future transport trial; they are not gesture proof.
+
+Before a live bind, review the frozen candidate and guarded operator. Fresh
+serial, active APK, empty stale-preoptimization directory, PID/starttime/UID,
+namespace, source inode/hash and rollback ownership checks are required. Actual
+normal-SystemUI loading, helper identity checks, own-layer exclusion, buffer
+delivery, stock filtering and compact/full rendering must be observed. On any
+load or identity failure, restore the original view and restart only SystemUI.
+Only after transport works may the separately reviewed original-accessor
+comparison proceed. Both trials must restore owned mounts and the original
+screen-awake setting. No runtime result or persistent image is claimed here.

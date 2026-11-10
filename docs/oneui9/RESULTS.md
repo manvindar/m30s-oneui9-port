@@ -341,3 +341,17 @@ alternative. The normal SystemUI context, layer exclusion, caching, smooth
 translucent rendering and persistence are unverified. The original-accessor trial
 has not run, and no APK, image, native library, framework, kernel or policy change
 was applied. Reproducible probes and limits: [SHADE-BLUR.md](SHADE-BLUR.md).
+
+
+### SystemUI-only capture transport candidate passes host checks
+
+The frozen capture candidate changes only the screenshot-provider behavior and
+adds helper classes in one DEX. All unrelated APK members/offsets and the stock
+filter are retained. Four real-provider/ZIP tests, callback lifecycle tests,
+concurrent flight checks, DEX integrity and native alignment pass. The ordinary
+APK signature remains invalid; enforcement and permissions are unchanged.
+
+The candidate has not been bound or run in SystemUI. Its forced opaque accessor
+remains for the first transport comparison. Normal app loading, buffer delivery,
+translucent populated panels, frame timing and persistence remain unverified.
+The frozen producer/receipt and live trial gates are in [SHADE-BLUR.md](SHADE-BLUR.md).
